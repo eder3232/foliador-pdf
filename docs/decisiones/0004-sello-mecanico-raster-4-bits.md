@@ -36,3 +36,12 @@ Revisión visual: se compararon los PDF de 8 y 4 bits en el visor de Chrome (PDF
 - Unos 3 KB por página.
 - Si un visor mostrara escalones, se vuelve a 8 bits y se reduce el tamaño de otra forma (glifos compartidos para las ruedas de la izquierda).
 - 300 páginas tardan unos 7–10 s en un worker. Por debajo del objetivo de 30 s, así que no se reparte entre varios workers.
+
+## Ampliación (2026-12-09): el manuscrito usa la misma emisión
+
+La arquitectura proponía para el manuscrito un contorno vectorial por trazo. Al aprobar la spec 0003, el usuario eligió el raster con esta misma emisión:
+
+- El vector pierde la textura del lapicero (grano, estrías, saltos laterales de tinta, cruces más oscuros), y esa textura es lo que lo hace pasar por real.
+- Hay una sola vía de emisión para los dos estilos simulados: `src/lib/pdf/selloRaster.ts` (`crearEmisorTinta`).
+- Medido en `largo-300.pdf`: unos **2,4 KB por página** (≈ 1,2 MB en 500 páginas). 300 páginas tardan unos 5 s en Node y 5,6 s en Chrome.
+- Contra: al ampliar mucho se ve el pixel de 300 ppp, como en un escaneo. El color es plano: se pierde el leve paso a celeste de los tramos rápidos que tenía el laboratorio.

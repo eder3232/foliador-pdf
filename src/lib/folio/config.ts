@@ -1,5 +1,10 @@
 import { z } from "zod";
 import {
+  CUIDADO_POR_DEFECTO,
+  TINTAS_LAPICERO,
+  type TintaLapicero,
+} from "./styles/manuscrito";
+import {
   DESGASTE_MAXIMO,
   DESGASTE_MINIMO,
   DESGASTE_POR_DEFECTO,
@@ -28,10 +33,14 @@ export type Fuente = (typeof FUENTES)[number];
 export const CONTENIDOS = ["numero", "letras", "ambos"] as const;
 export type Contenido = (typeof CONTENIDOS)[number];
 
-export const ESTILOS = ["digital", "mecanico"] as const;
+export const ESTILOS = ["digital", "mecanico", "manuscrito"] as const;
 export type Estilo = (typeof ESTILOS)[number];
 
 const NOMBRES_TINTA = Object.keys(TINTAS) as [Tinta, ...Tinta[]];
+const NOMBRES_TINTA_LAPICERO = Object.keys(TINTAS_LAPICERO) as [
+  TintaLapicero,
+  ...TintaLapicero[],
+];
 
 /** Mayor número que `numeroALetras` sabe escribir. */
 export const FOLIO_MAXIMO = 999_999_999;
@@ -77,6 +86,13 @@ export const folioConfigSchema = z.object({
   desgaste: z.number().min(DESGASTE_MINIMO).max(DESGASTE_MAXIMO),
   /** Numerador mecánico: alto de los dígitos. */
   alturaDigitoMm: z.number().min(3).max(6),
+  /** Manuscrito: semilla de la persona que escribe (su letra en todo el documento). */
+  persona: z.number().int().min(0).max(4294967295),
+  /** Manuscrito: 0 = letra muy prolija, 100 = apurada. */
+  cuidado: z.number().min(0).max(100),
+  tintaLapicero: z.enum(NOMBRES_TINTA_LAPICERO),
+  /** Manuscrito: alto aproximado de los números (cada persona lo varía un poco). */
+  alturaManuscritoMm: z.number().min(4).max(9),
 });
 
 export type FolioConfig = z.infer<typeof folioConfigSchema>;
@@ -106,11 +122,15 @@ export const CONFIG_POR_DEFECTO: FolioConfig = {
   tinta: "violeta",
   desgaste: DESGASTE_POR_DEFECTO,
   alturaDigitoMm: 4,
+  persona: 1,
+  cuidado: CUIDADO_POR_DEFECTO,
+  tintaLapicero: "azul",
+  alturaManuscritoMm: 6,
 };
 
 /**
- * Variación con la que arranca cada estilo al elegirlo: el mecánico simula una persona
- * sellando a mano, el digital queda fijo. El usuario puede cambiarla después.
+ * Variación con la que arranca cada estilo al elegirlo: el mecánico y el manuscrito simulan
+ * a una persona, el digital queda fijo. El usuario puede cambiarla después.
  */
 export const VARIACION_POR_ESTILO: Record<
   Estilo,
@@ -118,4 +138,5 @@ export const VARIACION_POR_ESTILO: Record<
 > = {
   digital: { variacionXCm: 0, variacionYCm: 0, variacionGrados: 0 },
   mecanico: { variacionXCm: 0.3, variacionYCm: 0.2, variacionGrados: 2 },
+  manuscrito: { variacionXCm: 0.4, variacionYCm: 0.3, variacionGrados: 3 },
 };

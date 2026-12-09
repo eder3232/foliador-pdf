@@ -10,7 +10,7 @@ import {
   type FolioConfig,
 } from "@/lib/folio/config";
 import { cajaSello } from "@/lib/folio/styles/mecanico";
-import { crearEstampadorMecanico } from "@/lib/pdf/selloMecanico";
+import { crearEstampadorMecanico } from "@/lib/pdf/estampadorMecanico";
 import {
   cargarPdf,
   estamparDocumento,

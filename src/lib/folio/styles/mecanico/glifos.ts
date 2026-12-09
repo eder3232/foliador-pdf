@@ -1,7 +1,7 @@
 // Dígitos propios del numerador: líneas centrales (polilíneas) en unidades donde el alto
 // del dígito vale 1 y la y crece hacia abajo. Grotesca condensada de rueda: trazo uniforme,
 // 0 en superelipse, 4 cerrado, 1 con bandera y sin base. Portado del laboratorio 01.
-import { crearMapa, desenfocar, smoothstep, type Mapa } from "./raster";
+import { crearMapa, desenfocar, smoothstep, type Mapa } from "../../raster";
 
 /** Ancho del glifo respecto del alto. */
 export const ANCHO_GLIFO = 0.5;

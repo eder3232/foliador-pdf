@@ -1,6 +1,7 @@
 // Lo que evoluciona página a página: deriva de posición y giro, y nivel de tinta.
+import { recorrerDeriva } from "../../deriva";
 import type { Variacion } from "../../layout";
-import { azarDe } from "./azar";
+import { azarDe } from "../../azar";
 import { RUEDAS } from "./maquina";
 import { perfilDe, type Desgaste } from "./perfiles";
 
@@ -30,23 +31,10 @@ export function* recorrerDocumento(
 ): Generator<EstadoPagina> {
   const { tintaMinima } = perfilDe(desgaste);
   const inicio = azarDe(semilla, "documento");
-  const inclinacion = inicio.uniforme(-1, 1); // giro propio de este expediente
   let ciclo = inicio.entero(CICLO_MINIMO, CICLO_MAXIMO + 1);
   let k = inicio.entero(2, 7); // el expediente empieza con el sello ya usado
-  let vx = 0;
-  let vy = 0;
-  let vr = 0;
+  const deriva = recorrerDeriva(semilla);
   for (let i = 0; ; i++) {
-    const r = azarDe(semilla, "deriva", i);
-    // AR(1) con desvío estacionario 1: deriva suave y correlacionada.
-    vx = 0.82 * vx + 0.572 * r.normal(0, 1);
-    vy = 0.82 * vy + 0.572 * r.normal(0, 1);
-    vr = 0.8 * vr + 0.6 * r.normal(0, 1);
-    const variacion = {
-      x: Math.tanh((vx + r.normal(0, 0.3)) / 2),
-      y: Math.tanh((vy + r.normal(0, 0.3)) / 2),
-      grados: Math.tanh((0.8 * inclinacion + vr + r.normal(0, 0.3)) / 2),
-    };
     if (k >= ciclo) {
       k = 0;
       ciclo = azarDe(semilla, "ciclo", i).entero(
@@ -57,7 +45,7 @@ export function* recorrerDocumento(
     yield {
       tinta: tintaMinima + (1 - tintaMinima) * Math.exp(-k / TAU_TINTA),
       desdeRecarga: k,
-      variacion,
+      variacion: deriva.next().value as Variacion,
     };
     k++;
   }

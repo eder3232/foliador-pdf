@@ -1,5 +1,5 @@
 // Una impresión del numerador: máscara de alfa lista para pintar la tinta con Multiply.
-import { azarDe } from "./azar";
+import { azarDe } from "../../azar";
 import type { EstadoPagina, Golpe } from "./documento";
 import {
   PASO_RELATIVO,
@@ -20,7 +20,7 @@ import {
   ruidoValor,
   smoothstep,
   type Mapa,
-} from "./raster";
+} from "../../raster";
 
 const PT_POR_MM = 72 / 25.4;
 /** Aire alrededor de los dígitos para la desalineación y los accidentes. */

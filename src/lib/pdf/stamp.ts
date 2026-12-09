@@ -15,7 +15,8 @@ import { aUsuario, geometriaVisible } from "@/lib/folio/pageGeometry";
 import { aleatorioDePagina } from "@/lib/folio/random";
 import { dibujoDigital, type MedidorTexto } from "@/lib/folio/styles/digital";
 import { paginaCruda, type Estampador, type FolioEstampado } from "./pagina";
-import { crearEstampadorMecanico } from "./selloMecanico";
+import { crearEstampadorManuscrito } from "./estampadorManuscrito";
+import { crearEstampadorMecanico } from "./estampadorMecanico";
 
 const FUENTE_ESTANDAR: Record<Fuente, StandardFonts> = {
   helvetica: StandardFonts.Helvetica,
@@ -56,9 +57,14 @@ export function crearEstampador(
   semilla: number,
   total: number,
 ): Estampador {
-  return config.estilo === "mecanico"
-    ? crearEstampadorMecanico(doc, config, semilla, total)
-    : crearEstampadorDigital(doc, config, semilla, total);
+  switch (config.estilo) {
+    case "mecanico":
+      return crearEstampadorMecanico(doc, config, semilla, total);
+    case "manuscrito":
+      return crearEstampadorManuscrito(doc, config, semilla, total);
+    case "digital":
+      return crearEstampadorDigital(doc, config, semilla, total);
+  }
 }
 
 /** Estilo digital: una fuente y, si hace falta, un único estado gráfico de opacidad. */

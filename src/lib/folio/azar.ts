@@ -1,4 +1,4 @@
-import { mulberry32 } from "../../random";
+import { mulberry32 } from "./random";
 
 /** Generador con distribuciones, reproducible desde la semilla. */
 export interface Azar {

@@ -1,6 +1,6 @@
 "use client";
 import { useId, useState, type ReactNode } from "react";
-import { Shuffle } from "lucide-react";
+import { Shuffle, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,7 @@ import {
   type Estilo,
   type FolioConfig,
 } from "@/lib/folio/config";
+import { nuevaSemilla } from "@/lib/folio/random";
 import { estadoArchivo } from "@/machine/foliador";
 import { Foliador, useEnviar } from "./contexto";
 
@@ -166,6 +167,14 @@ function nombreDesgaste(n: number): string {
   return "Muy gastado";
 }
 
+function nombreCuidado(n: number): string {
+  if (n < 15) return "Muy prolija";
+  if (n < 40) return "Prolija";
+  if (n < 65) return "Normal";
+  if (n < 90) return "Rápida";
+  return "Apurada";
+}
+
 /** Acepta el cambio solo si pasa la validación (la máquina vuelve a validarlo). */
 const siValido = (cambio: CambioConfig) =>
   cambioConfigSchema.safeParse(cambio).success ? cambio : undefined;
@@ -185,6 +194,8 @@ export function PanelConfig() {
     c.variacionXCm > 0 || c.variacionYCm > 0 || c.variacionGrados > 0;
   const d = procesando;
   const mecanico = c.estilo === "mecanico";
+  const manuscrito = c.estilo === "manuscrito";
+  const simulado = mecanico || manuscrito;
 
   return (
     <div className="flex flex-col gap-4">
@@ -200,16 +211,19 @@ export function PanelConfig() {
             alCambiar={(v) => {
               const estilo = v as Estilo;
               // Cada estilo arranca con su variación típica (editable después).
-              cambiar({ estilo, ...VARIACION_POR_ESTILO[estilo] });
+              cambiar({
+                estilo,
+                ...VARIACION_POR_ESTILO[estilo],
+                // Al elegir el manuscrito, otra persona escribe.
+                ...(estilo === "manuscrito" && c.estilo !== "manuscrito"
+                  ? { persona: nuevaSemilla() }
+                  : {}),
+              });
             }}
             opciones={[
               { valor: "digital", texto: "Digital" },
               { valor: "mecanico", texto: "Numerador mecánico" },
-              {
-                valor: "manuscrito",
-                texto: "Manuscrito (próximamente)",
-                deshabilitada: true,
-              },
+              { valor: "manuscrito", texto: "Manuscrito (lapicero)" },
             ]}
           />
         </CardContent>
@@ -275,8 +289,8 @@ export function PanelConfig() {
         </CardHeader>
         <CardContent className="grid gap-4">
           <p className="text-xs text-muted-foreground">
-            {mecanico
-              ? "La posición y el giro cambian poco a poco de una hoja a otra, como al sellar a mano, sin pasar de ± el máximo."
+            {simulado
+              ? "La posición y el giro cambian poco a poco de una hoja a otra, como lo haría una persona, sin pasar de ± el máximo."
               : "Cada hoja toma un valor al azar dentro de ± el máximo, para que no se vean idénticas."}
           </p>
           <Deslizador
@@ -363,6 +377,54 @@ export function PanelConfig() {
                 alCambiar={(n) => cambiar({ alturaDigitoMm: n })}
               />
             </>
+          ) : manuscrito ? (
+            <>
+              <Selector
+                etiqueta="Tinta"
+                valor={c.tintaLapicero}
+                deshabilitado={d}
+                alCambiar={(v) =>
+                  cambiar({ tintaLapicero: v as FolioConfig["tintaLapicero"] })
+                }
+                opciones={[
+                  { valor: "azul", texto: "Azul" },
+                  { valor: "negro", texto: "Negro" },
+                  { valor: "rojo", texto: "Rojo" },
+                ]}
+              />
+              <Deslizador
+                etiqueta="Cuidado de la letra"
+                valor={c.cuidado}
+                texto={nombreCuidado(c.cuidado)}
+                min={0}
+                max={100}
+                paso={5}
+                unidad=""
+                deshabilitado={d}
+                alCambiar={(n) => cambiar({ cuidado: n })}
+              />
+              <p className="-mt-2 text-xs text-muted-foreground">
+                A la izquierda, números parejos y claros; a la derecha, letra
+                apurada: más inclinada, desigual y con saltos de tinta.
+              </p>
+              <Deslizador
+                etiqueta="Altura de los números"
+                valor={c.alturaManuscritoMm}
+                min={4}
+                max={9}
+                paso={0.5}
+                unidad="mm"
+                deshabilitado={d}
+                alCambiar={(n) => cambiar({ alturaManuscritoMm: n })}
+              />
+              <Button
+                variant="outline"
+                disabled={d}
+                onClick={() => cambiar({ persona: nuevaSemilla() })}
+              >
+                <UserRound aria-hidden /> Otra persona
+              </Button>
+            </>
           ) : (
             <>
               <Selector
@@ -423,10 +485,11 @@ export function PanelConfig() {
           <CardTitle>Numeración</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4">
-          {mecanico ? (
+          {simulado ? (
             <p className="text-xs text-muted-foreground">
-              Seis ruedas, solo números con ceros a la izquierda: 000001 a 999
-              999.
+              {mecanico
+                ? "Seis ruedas, solo números con ceros a la izquierda: 000001 a 999 999."
+                : "Solo números, sin ceros a la izquierda."}
             </p>
           ) : (
             <Selector
@@ -468,7 +531,7 @@ export function PanelConfig() {
               interpretar={entero("inicio")}
               alCambiar={cambiar}
             />
-            {!mecanico && (
+            {!simulado && (
               <CampoTexto
                 etiqueta="Dígitos (ceros)"
                 tipo="number"
@@ -479,7 +542,7 @@ export function PanelConfig() {
               />
             )}
           </div>
-          {!mecanico && (
+          {!simulado && (
             <CampoTexto
               etiqueta="Prefijo (opcional)"
               valor={c.prefijo}

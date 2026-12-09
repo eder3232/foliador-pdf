@@ -53,3 +53,29 @@ test("foliar con el numerador mecánico", async ({ page }) => {
     Array.from({ length: 10 }, (_, i) => String(i + 1).padStart(6, "0")),
   );
 });
+
+// Spec 0003: el manuscrito se elige en la interfaz; números sin ceros, una imagen por página.
+test("foliar con letra manuscrita", async ({ page }) => {
+  await page.goto("/");
+  await page
+    .getByTestId("entrada-archivo")
+    .setInputFiles("tests/fixtures/geometria.pdf");
+  await expect(page.getByTestId("vista-previa")).toBeVisible();
+  await page.getByRole("combobox", { name: "Tipo de folio" }).click();
+  await page.getByRole("option", { name: "Manuscrito (lapicero)" }).click();
+  await expect(
+    page.getByRole("button", { name: "Otra persona" }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Foliar documento" }).click();
+  const descarga = page.waitForEvent("download");
+  await page.getByTestId("descargar").click();
+  const paginas = await leerPdf(
+    new Uint8Array(fs.readFileSync(await (await descarga).path())),
+  );
+  expect(paginas.map((p) => p.imagenes.length)).toEqual(Array(10).fill(1));
+  const folios = paginas.map(
+    (p) => p.textos.find((t) => /^\d+$/.test(t.texto))?.texto,
+  );
+  expect(folios).toEqual(Array.from({ length: 10 }, (_, i) => String(i + 1)));
+});

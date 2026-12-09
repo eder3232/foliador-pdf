@@ -17,14 +17,18 @@ src/
       layout.ts           Config + geometría visible de la página → posición, rotación y alineación (en puntos PDF)
       pageGeometry.ts     CropBox ∩ MediaBox + /Rotate (heredado) → sistema de coordenadas "como se ve"
       random.ts           PRNG con semilla
+      azar.ts             Azar con etiquetas (`azarDe(semilla, ...etiquetas)`): cada cosa tiene su propio generador y no depende del orden
+      deriva.ts           Deriva correlacionada entre páginas (posición y giro) de los estilos simulados
+      raster.ts           Mapas de píxeles: desenfoque, ruido, distancia al borde, giro
       config.ts           Tipos, valores por defecto y validación (zod)
       styles/             Estilos de folio (interfaz común, ver abajo)
         digital.ts
         mecanico/         Numerador mecánico: glifos, máquina, documento (deriva y tinta), golpe, sello (máscara de alfa)
-        handwritten/      Manuscrito: esqueletos procedurales, perfil de escritor, cinemática, modelo de bolígrafo
+        manuscrito/       Manuscrito: esqueletos, persona, composición del número, cinemática y lapicero, raster de la tinta
     pdf/
       stamp.ts            Estampa con @cantoo/pdf-lib (recursos compartidos, contenido propio, sin la API ingenua); elige el estilo
-      selloMecanico.ts    Emisión del numerador: imagen con /SMask de 4 bits + Multiply + número invisible (ADR 0004)
+      selloRaster.ts      Emisión de la tinta raster: imagen con /SMask de 4 bits + Multiply + número invisible (ADR 0004)
+      estampadorMecanico.ts, estampadorManuscrito.ts   Estampadores de los estilos simulados
       pagina.ts           Tipos comunes del estampado y lectura de las cajas de la página
       worker.ts           Web Worker: carga, estampa la página de vista previa o el documento completo, reporta progreso, permite cancelar
       cliente.ts          Cliente tipado del worker (lado de la página)
@@ -36,13 +40,13 @@ Regla de dependencias: `lib/folio` no importa nada del resto. `lib/pdf` importa 
 
 ## Estilos de folio
 
-Cada estilo recibe el folio, la semilla, el índice de página y su configuración, y devuelve en datos puros lo que hay que dibujar (líneas de texto, una máscara raster o contornos vectoriales) más el **recuadro** que ocupa, que `layout()` usa para alinear y mantener el folio dentro de la hoja. También decide la **variación** de la página (normalizada en [-1, 1]): uniforme e independiente en el digital, deriva correlacionada en el mecánico. `lib/pdf` convierte el dibujo en operadores del PDF.
+Cada estilo recibe el folio, la semilla, el índice de página y su configuración, y devuelve en datos puros lo que hay que dibujar (líneas de texto, una máscara raster o contornos vectoriales) más el **recuadro** que ocupa, que `layout()` usa para alinear y mantener el folio dentro de la hoja. También decide la **variación** de la página (normalizada en [-1, 1]): uniforme e independiente en el digital, deriva correlacionada en el mecánico y el manuscrito. `lib/pdf` convierte el dibujo en operadores del PDF.
 
-| Estilo             | Salida en el PDF                                                                                                    | Notas (evidencia en `docs/analisis/laboratorio-2026-12.md`)                               |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Digital            | Texto con fuente estándar del PDF (Helvetica / Courier), sin incrustar                                              | Determinista, sin aleatoriedad salvo la de posición si se activa                          |
-| Numerador mecánico | Raster: una imagen por página con máscara de alfa de 4 bits y Multiply (≈ 3 KB por página, ADR 0004)                | Violeta por defecto; 6 ruedas; tinta que se agota y se recarga; desgaste fijo por rueda   |
-| Manuscrito         | Vector: **un contorno por trazo** (nunca tramos teselados: dejan costuras) + contornos superpuestos para la presión | Por defecto: esqueletos procedurales. v1.1: perfil con la letra del usuario. Solo números |
+| Estilo             | Salida en el PDF                                                                                     | Notas (evidencia en `docs/analisis/laboratorio-2026-12.md`)                               |
+| ------------------ | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Digital            | Texto con fuente estándar del PDF (Helvetica / Courier), sin incrustar                               | Determinista, sin aleatoriedad salvo la de posición si se activa                          |
+| Numerador mecánico | Raster: una imagen por página con máscara de alfa de 4 bits y Multiply (≈ 3 KB por página, ADR 0004) | Violeta por defecto; 6 ruedas; tinta que se agota y se recarga; desgaste fijo por rueda   |
+| Manuscrito         | Raster con la misma emisión que el numerador (≈ 2,4 KB por página, ampliación del ADR 0004)          | Por defecto: esqueletos procedurales. v1.1: perfil con la letra del usuario. Solo números |
 
 La vista previa **es** la página de salida: el worker estampa la página visible con el mismo `stamp()` y pdf.js la dibuja (ADR 0003). No hay un segundo dibujador.
 

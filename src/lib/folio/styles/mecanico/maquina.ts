@@ -1,5 +1,5 @@
 // Lo FIJO del numerador: igual en todas las páginas del expediente.
-import { acotar, azarDe } from "./azar";
+import { acotar, azarDe } from "../../azar";
 import { rasterizarGlifo } from "./glifos";
 import { perfilDe, type Desgaste } from "./perfiles";
 import {
@@ -8,7 +8,7 @@ import {
   distanciaAlBorde,
   ruidoValor,
   type Mapa,
-} from "./raster";
+} from "../../raster";
 
 export const RUEDAS = 6;
 /** Resolución de salida del sello. */
