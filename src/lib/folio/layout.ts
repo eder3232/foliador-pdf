@@ -1,6 +1,6 @@
 import { PT_POR_CM, type Esquina } from "./config";
 import type { GeometriaVisible } from "./pageGeometry";
-import { simetrico, type Aleatorio } from "./random";
+import type { Aleatorio } from "./random";
 
 export interface OpcionesPosicion {
   esquina: Esquina;
@@ -28,6 +28,25 @@ export interface Colocacion {
   grados: number;
 }
 
+/**
+ * Variación de una página, normalizada: cada valor en [-1, 1] es la fracción del máximo
+ * configurado. Cada estilo decide cómo se reparte (uniforme e independiente en el digital,
+ * deriva correlacionada entre páginas en el mecánico).
+ */
+export interface Variacion {
+  x: number;
+  y: number;
+  grados: number;
+}
+
+/** Variación uniforme e independiente para una página. */
+export function variacionUniforme(aleatorio: Aleatorio): Variacion {
+  const grados = aleatorio() * 2 - 1;
+  const x = aleatorio() * 2 - 1;
+  const y = aleatorio() * 2 - 1;
+  return { x, y, grados };
+}
+
 /** Medio ancho y medio alto de la caja del folio una vez girada. */
 export function semiEjesGirados(
   t: TamanoFolio,
@@ -51,18 +70,18 @@ function acotar(valor: number, semi: number, lado: number): number {
 /**
  * Única fuente de verdad de la posición del folio (vista previa y PDF usan esta función).
  * Los márgenes se miden desde los bordes visibles hasta la caja real del folio girado, así
- * en las esquinas derechas queda alineado a la derecha. La variación de cada página es
- * uniforme en ± el máximo indicado. El resultado nunca sale de la hoja.
+ * en las esquinas derechas queda alineado a la derecha. La variación desplaza y gira el
+ * folio hasta ± el máximo indicado. El resultado nunca sale de la hoja.
  */
 export function colocarFolio(
   g: GeometriaVisible,
   tamano: TamanoFolio,
   o: OpcionesPosicion,
-  aleatorio: Aleatorio,
+  variacion: Variacion,
 ): Colocacion {
-  const grados = o.rotacionGrados + simetrico(aleatorio, o.variacionGrados);
-  const dx = simetrico(aleatorio, o.variacionXCm) * PT_POR_CM;
-  const dy = simetrico(aleatorio, o.variacionYCm) * PT_POR_CM;
+  const grados = o.rotacionGrados + variacion.grados * o.variacionGrados;
+  const dx = variacion.x * o.variacionXCm * PT_POR_CM;
+  const dy = variacion.y * o.variacionYCm * PT_POR_CM;
   const { su, sv } = semiEjesGirados(tamano, grados);
   const mh = o.margenHorizontalCm * PT_POR_CM;
   const mv = o.margenVerticalCm * PT_POR_CM;

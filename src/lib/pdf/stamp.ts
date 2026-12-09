@@ -6,19 +6,16 @@ import {
   drawText,
   rgb,
   type PDFFont,
-  type PDFPage,
   type PDFName,
 } from "@cantoo/pdf-lib";
 import type { FolioConfig, Fuente } from "@/lib/folio/config";
-import { colocarFolio, type Colocacion } from "@/lib/folio/layout";
+import { colocarFolio, variacionUniforme } from "@/lib/folio/layout";
 import { folioDePagina } from "@/lib/folio/numbering";
-import {
-  aUsuario,
-  geometriaVisible,
-  type PaginaCruda,
-} from "@/lib/folio/pageGeometry";
+import { aUsuario, geometriaVisible } from "@/lib/folio/pageGeometry";
 import { aleatorioDePagina } from "@/lib/folio/random";
 import { dibujoDigital, type MedidorTexto } from "@/lib/folio/styles/digital";
+import { paginaCruda, type Estampador, type FolioEstampado } from "./pagina";
+import { crearEstampadorMecanico } from "./selloMecanico";
 
 const FUENTE_ESTANDAR: Record<Fuente, StandardFonts> = {
   helvetica: StandardFonts.Helvetica,
@@ -29,14 +26,6 @@ const FUENTE_ESTANDAR: Record<Fuente, StandardFonts> = {
 /** Carga un PDF, incluidos los protegidos con permisos (contraseña de apertura vacía). */
 export function cargarPdf(bytes: Uint8Array): Promise<PDFDocument> {
   return PDFDocument.load(bytes, { password: "", updateMetadata: false });
-}
-
-export function paginaCruda(pagina: PDFPage): PaginaCruda {
-  return {
-    mediaBox: pagina.getMediaBox(),
-    cropBox: pagina.getCropBox(),
-    rotate: pagina.getRotation().angle,
-  };
 }
 
 export function medidorDeFuente(fuente: PDFFont, tamano: number): MedidorTexto {
@@ -56,21 +45,24 @@ function colorRgb(hex: string) {
   return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 }
 
-export interface FolioEstampado {
-  folio: number;
-  textos: string[];
-  colocacion: Colocacion;
-}
-
-export type Estampador = (pagina: PDFPage, indice: number) => FolioEstampado;
-
 /**
- * Prepara los recursos compartidos de un documento (una fuente y, si hace falta, un único
- * estado gráfico de opacidad) y devuelve la función que estampa una página.
- * `indice` y `total` son los del documento original: la vista previa estampa una copia de
- * una sola página con su índice real.
+ * Prepara los recursos compartidos de un documento y devuelve la función que estampa una
+ * página. `indice` y `total` son los del documento original: la vista previa estampa una
+ * copia de una sola página con su índice real.
  */
 export function crearEstampador(
+  doc: PDFDocument,
+  config: FolioConfig,
+  semilla: number,
+  total: number,
+): Estampador {
+  return config.estilo === "mecanico"
+    ? crearEstampadorMecanico(doc, config, semilla, total)
+    : crearEstampadorDigital(doc, config, semilla, total);
+}
+
+/** Estilo digital: una fuente y, si hace falta, un único estado gráfico de opacidad. */
+function crearEstampadorDigital(
   doc: PDFDocument,
   config: FolioConfig,
   semilla: number,
@@ -95,7 +87,7 @@ export function crearEstampador(
       g,
       dibujo,
       config,
-      aleatorioDePagina(semilla, indice),
+      variacionUniforme(aleatorioDePagina(semilla, indice)),
     );
 
     const claveFuente: PDFName = pagina.node.newFontDictionary(

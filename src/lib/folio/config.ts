@@ -1,4 +1,11 @@
 import { z } from "zod";
+import {
+  DESGASTE_MAXIMO,
+  DESGASTE_MINIMO,
+  DESGASTE_POR_DEFECTO,
+  TINTAS,
+  type Tinta,
+} from "./styles/mecanico/perfiles";
 
 /** 1 cm en puntos PDF. */
 export const PT_POR_CM = 72 / 2.54;
@@ -21,6 +28,11 @@ export type Fuente = (typeof FUENTES)[number];
 export const CONTENIDOS = ["numero", "letras", "ambos"] as const;
 export type Contenido = (typeof CONTENIDOS)[number];
 
+export const ESTILOS = ["digital", "mecanico"] as const;
+export type Estilo = (typeof ESTILOS)[number];
+
+const NOMBRES_TINTA = Object.keys(TINTAS) as [Tinta, ...Tinta[]];
+
 /** Mayor número que `numeroALetras` sabe escribir. */
 export const FOLIO_MAXIMO = 999_999_999;
 
@@ -31,7 +43,7 @@ export const FOLIO_MAXIMO = 999_999_999;
 const WIN_ANSI_SEGURO = /^[\x20-\x7EÀ-ÿ°ºª·–—]*$/;
 
 export const folioConfigSchema = z.object({
-  estilo: z.enum(["digital"]),
+  estilo: z.enum(ESTILOS),
   esquina: z.enum(ESQUINAS),
   /** Distancia del folio al borde lateral de la esquina elegida. */
   margenHorizontalCm: z.number().min(0).max(30),
@@ -59,6 +71,12 @@ export const folioConfigSchema = z.object({
       WIN_ANSI_SEGURO,
       "El prefijo tiene caracteres que la fuente no puede dibujar",
     ),
+  /** Numerador mecánico: tinta del sello. */
+  tinta: z.enum(NOMBRES_TINTA),
+  /** Numerador mecánico: cuánto se notan el uso y los defectos (0 = como nuevo, 100 = muy gastado). */
+  desgaste: z.number().min(DESGASTE_MINIMO).max(DESGASTE_MAXIMO),
+  /** Numerador mecánico: alto de los dígitos. */
+  alturaDigitoMm: z.number().min(3).max(6),
 });
 
 export type FolioConfig = z.infer<typeof folioConfigSchema>;
@@ -85,4 +103,19 @@ export const CONFIG_POR_DEFECTO: FolioConfig = {
   digitos: 0,
   contenido: "numero",
   prefijo: "",
+  tinta: "violeta",
+  desgaste: DESGASTE_POR_DEFECTO,
+  alturaDigitoMm: 4,
+};
+
+/**
+ * Variación con la que arranca cada estilo al elegirlo: el mecánico simula una persona
+ * sellando a mano, el digital queda fijo. El usuario puede cambiarla después.
+ */
+export const VARIACION_POR_ESTILO: Record<
+  Estilo,
+  Pick<FolioConfig, "variacionXCm" | "variacionYCm" | "variacionGrados">
+> = {
+  digital: { variacionXCm: 0, variacionYCm: 0, variacionGrados: 0 },
+  mecanico: { variacionXCm: 0.3, variacionYCm: 0.2, variacionGrados: 2 },
 };

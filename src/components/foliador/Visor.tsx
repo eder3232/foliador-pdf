@@ -140,6 +140,15 @@ export default function Visor() {
         ref={contenedorRef}
         className="relative min-h-[50vh] flex-1 overflow-auto rounded-xl border bg-muted/40 p-0"
       >
+        {/* Arriba y fijo: si quedara debajo de la página, no se vería. */}
+        {errorPrevia && (
+          <p
+            role="alert"
+            className="sticky top-0 left-0 z-10 m-2 rounded-lg border border-destructive/40 bg-background/95 p-3 text-sm text-destructive shadow"
+          >
+            No se pudo generar la vista previa: {errorPrevia}
+          </p>
+        )}
         {previa ? (
           <canvas
             ref={canvasRef}
@@ -157,11 +166,6 @@ export default function Visor() {
           <span className="absolute top-2 right-2 rounded bg-background/90 px-2 py-1 text-xs shadow">
             Actualizando…
           </span>
-        )}
-        {errorPrevia && (
-          <p role="alert" className="p-4 text-sm text-destructive">
-            No se pudo generar la vista previa: {errorPrevia}
-          </p>
         )}
       </div>
     </div>

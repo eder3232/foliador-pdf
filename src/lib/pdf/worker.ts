@@ -13,6 +13,8 @@ const ambito = globalThis as unknown as {
 let documento: PDFDocument | undefined;
 
 function mensajeDeError(e: unknown): string {
+  // Límites de la configuración (p. ej. el folio máximo del numerador): ya vienen explicados.
+  if (e instanceof RangeError) return e.message;
   const texto = e instanceof Error ? e.message : String(e);
   if (/password|encrypt/i.test(texto)) {
     return "El PDF está protegido con contraseña de apertura y no se puede foliar.";

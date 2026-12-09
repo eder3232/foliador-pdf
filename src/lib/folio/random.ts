@@ -24,11 +24,6 @@ export function aleatorioDePagina(semilla: number, indice: number): Aleatorio {
   return mulberry32((h ^ (h >>> 16)) >>> 0);
 }
 
-/** Valor uniforme en [-maximo, +maximo]. */
-export function simetrico(aleatorio: Aleatorio, maximo: number): number {
-  return (aleatorio() * 2 - 1) * maximo;
-}
-
 export function nuevaSemilla(): number {
   return Math.floor(Math.random() * 4294967296) >>> 0;
 }

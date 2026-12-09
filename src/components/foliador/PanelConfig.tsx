@@ -14,8 +14,10 @@ import {
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import {
+  VARIACION_POR_ESTILO,
   cambioConfigSchema,
   type CambioConfig,
+  type Estilo,
   type FolioConfig,
 } from "@/lib/folio/config";
 import { estadoArchivo } from "@/machine/foliador";
@@ -55,6 +57,8 @@ function Deslizador(props: {
   max: number;
   paso: number;
   unidad: string;
+  /** Texto a mostrar en lugar del número. */
+  texto?: string;
   deshabilitado: boolean;
   alCambiar: (n: number) => void;
 }) {
@@ -62,7 +66,7 @@ function Deslizador(props: {
   return (
     <Campo
       etiqueta={props.etiqueta}
-      valor={`${props.valor.toFixed(decimales)} ${props.unidad}`}
+      valor={props.texto ?? `${props.valor.toFixed(decimales)} ${props.unidad}`}
     >
       {(id) => (
         <Slider
@@ -154,6 +158,14 @@ function CampoTexto(props: {
   );
 }
 
+function nombreDesgaste(n: number): string {
+  if (n < 15) return "Como nuevo";
+  if (n < 40) return "Poco uso";
+  if (n < 65) return "Uso normal";
+  if (n < 90) return "Gastado";
+  return "Muy gastado";
+}
+
 /** Acepta el cambio solo si pasa la validación (la máquina vuelve a validarlo). */
 const siValido = (cambio: CambioConfig) =>
   cambioConfigSchema.safeParse(cambio).success ? cambio : undefined;
@@ -172,6 +184,7 @@ export function PanelConfig() {
   const hayVariacion =
     c.variacionXCm > 0 || c.variacionYCm > 0 || c.variacionGrados > 0;
   const d = procesando;
+  const mecanico = c.estilo === "mecanico";
 
   return (
     <div className="flex flex-col gap-4">
@@ -184,14 +197,14 @@ export function PanelConfig() {
             etiqueta="Tipo de folio"
             valor={c.estilo}
             deshabilitado={d}
-            alCambiar={() => {}}
+            alCambiar={(v) => {
+              const estilo = v as Estilo;
+              // Cada estilo arranca con su variación típica (editable después).
+              cambiar({ estilo, ...VARIACION_POR_ESTILO[estilo] });
+            }}
             opciones={[
               { valor: "digital", texto: "Digital" },
-              {
-                valor: "mecanico",
-                texto: "Numerador mecánico (próximamente)",
-                deshabilitada: true,
-              },
+              { valor: "mecanico", texto: "Numerador mecánico" },
               {
                 valor: "manuscrito",
                 texto: "Manuscrito (próximamente)",
@@ -262,8 +275,9 @@ export function PanelConfig() {
         </CardHeader>
         <CardContent className="grid gap-4">
           <p className="text-xs text-muted-foreground">
-            Cada hoja toma un valor al azar dentro de ± el máximo, para que no
-            se vean idénticas.
+            {mecanico
+              ? "La posición y el giro cambian poco a poco de una hoja a otra, como al sellar a mano, sin pasar de ± el máximo."
+              : "Cada hoja toma un valor al azar dentro de ± el máximo, para que no se vean idénticas."}
           </p>
           <Deslizador
             etiqueta="Desplazamiento horizontal máx."
@@ -310,52 +324,97 @@ export function PanelConfig() {
           <CardTitle>Apariencia</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4">
-          <Selector
-            etiqueta="Fuente"
-            valor={c.fuente}
-            deshabilitado={d}
-            alCambiar={(v) => cambiar({ fuente: v as FolioConfig["fuente"] })}
-            opciones={[
-              { valor: "helveticaNegrita", texto: "Helvetica negrita" },
-              { valor: "helvetica", texto: "Helvetica" },
-              {
-                valor: "courierNegrita",
-                texto: "Courier negrita (máquina de escribir)",
-              },
-            ]}
-          />
-          <Deslizador
-            etiqueta="Tamaño"
-            valor={c.tamanoPt}
-            min={6}
-            max={72}
-            paso={1}
-            unidad="pt"
-            deshabilitado={d}
-            alCambiar={(n) => cambiar({ tamanoPt: n })}
-          />
-          <Campo etiqueta="Color" valor={c.color}>
-            {(id) => (
-              <Input
-                id={id}
-                type="color"
-                className="h-9 p-1"
-                value={c.color}
-                disabled={d}
-                onChange={(e) => cambiar({ color: e.target.value })}
+          {mecanico ? (
+            <>
+              <Selector
+                etiqueta="Tinta"
+                valor={c.tinta}
+                deshabilitado={d}
+                alCambiar={(v) => cambiar({ tinta: v as FolioConfig["tinta"] })}
+                opciones={[
+                  { valor: "violeta", texto: "Violeta" },
+                  { valor: "azul", texto: "Azul" },
+                  { valor: "negro", texto: "Negro" },
+                ]}
               />
-            )}
-          </Campo>
-          <Deslizador
-            etiqueta="Opacidad"
-            valor={c.opacidad}
-            min={0}
-            max={100}
-            paso={1}
-            unidad="%"
-            deshabilitado={d}
-            alCambiar={(n) => cambiar({ opacidad: n })}
-          />
+              <Deslizador
+                etiqueta="Desgaste del numerador"
+                valor={c.desgaste}
+                texto={nombreDesgaste(c.desgaste)}
+                min={0}
+                max={100}
+                paso={5}
+                unidad=""
+                deshabilitado={d}
+                alCambiar={(n) => cambiar({ desgaste: n })}
+              />
+              <p className="-mt-2 text-xs text-muted-foreground">
+                A la izquierda, sellos nítidos y parejos; a la derecha, ruedas
+                desalineadas, tinta irregular y muescas.
+              </p>
+              <Deslizador
+                etiqueta="Altura de los dígitos"
+                valor={c.alturaDigitoMm}
+                min={3}
+                max={6}
+                paso={0.1}
+                unidad="mm"
+                deshabilitado={d}
+                alCambiar={(n) => cambiar({ alturaDigitoMm: n })}
+              />
+            </>
+          ) : (
+            <>
+              <Selector
+                etiqueta="Fuente"
+                valor={c.fuente}
+                deshabilitado={d}
+                alCambiar={(v) =>
+                  cambiar({ fuente: v as FolioConfig["fuente"] })
+                }
+                opciones={[
+                  { valor: "helveticaNegrita", texto: "Helvetica negrita" },
+                  { valor: "helvetica", texto: "Helvetica" },
+                  {
+                    valor: "courierNegrita",
+                    texto: "Courier negrita (máquina de escribir)",
+                  },
+                ]}
+              />
+              <Deslizador
+                etiqueta="Tamaño"
+                valor={c.tamanoPt}
+                min={6}
+                max={72}
+                paso={1}
+                unidad="pt"
+                deshabilitado={d}
+                alCambiar={(n) => cambiar({ tamanoPt: n })}
+              />
+              <Campo etiqueta="Color" valor={c.color}>
+                {(id) => (
+                  <Input
+                    id={id}
+                    type="color"
+                    className="h-9 p-1"
+                    value={c.color}
+                    disabled={d}
+                    onChange={(e) => cambiar({ color: e.target.value })}
+                  />
+                )}
+              </Campo>
+              <Deslizador
+                etiqueta="Opacidad"
+                valor={c.opacidad}
+                min={0}
+                max={100}
+                paso={1}
+                unidad="%"
+                deshabilitado={d}
+                alCambiar={(n) => cambiar({ opacidad: n })}
+              />
+            </>
+          )}
         </CardContent>
       </Card>
 
@@ -364,19 +423,26 @@ export function PanelConfig() {
           <CardTitle>Numeración</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4">
-          <Selector
-            etiqueta="Contenido"
-            valor={c.contenido}
-            deshabilitado={d}
-            alCambiar={(v) =>
-              cambiar({ contenido: v as FolioConfig["contenido"] })
-            }
-            opciones={[
-              { valor: "numero", texto: "Número (17)" },
-              { valor: "letras", texto: "Letras (DIECISIETE)" },
-              { valor: "ambos", texto: "Número y letras" },
-            ]}
-          />
+          {mecanico ? (
+            <p className="text-xs text-muted-foreground">
+              Seis ruedas, solo números con ceros a la izquierda: 000001 a 999
+              999.
+            </p>
+          ) : (
+            <Selector
+              etiqueta="Contenido"
+              valor={c.contenido}
+              deshabilitado={d}
+              alCambiar={(v) =>
+                cambiar({ contenido: v as FolioConfig["contenido"] })
+              }
+              opciones={[
+                { valor: "numero", texto: "Número (17)" },
+                { valor: "letras", texto: "Letras (DIECISIETE)" },
+                { valor: "ambos", texto: "Número y letras" },
+              ]}
+            />
+          )}
           <Selector
             etiqueta="Sentido"
             valor={c.sentido}
@@ -402,22 +468,26 @@ export function PanelConfig() {
               interpretar={entero("inicio")}
               alCambiar={cambiar}
             />
+            {!mecanico && (
+              <CampoTexto
+                etiqueta="Dígitos (ceros)"
+                tipo="number"
+                valor={String(c.digitos)}
+                deshabilitado={d}
+                interpretar={entero("digitos")}
+                alCambiar={cambiar}
+              />
+            )}
+          </div>
+          {!mecanico && (
             <CampoTexto
-              etiqueta="Dígitos (ceros)"
-              tipo="number"
-              valor={String(c.digitos)}
+              etiqueta="Prefijo (opcional)"
+              valor={c.prefijo}
               deshabilitado={d}
-              interpretar={entero("digitos")}
+              interpretar={(texto) => siValido({ prefijo: texto })}
               alCambiar={cambiar}
             />
-          </div>
-          <CampoTexto
-            etiqueta="Prefijo (opcional)"
-            valor={c.prefijo}
-            deshabilitado={d}
-            interpretar={(texto) => siValido({ prefijo: texto })}
-            alCambiar={cambiar}
-          />
+          )}
         </CardContent>
       </Card>
     </div>
