@@ -34,8 +34,9 @@
 3. **Los componentes leen con `useSelector`**, nunca con `getSnapshot()` dentro del render.
 4. **La configuración se actualiza con un solo evento** que lleva un parcial validado con zod, no un `assign` por campo.
 5. **La máquina solo coordina**: posición, numeración y estilos viven en el núcleo puro (`src/lib/folio`), fuera de la máquina.
-6. **Test generado desde el modelo** (`xstate/graph`): ningún camino queda atascado en un estado de trabajo.
-7. Sin actores globales a nivel de módulo: la máquina se crea dentro del árbol de React del cliente.
+6. **Test basado en modelo**: secuencias de eventos al azar (fast-check) contra la máquina real con workers simulados; ningún camino queda atascado en un estado de trabajo ni deja workers abiertos. Se prefirió a `xstate/graph` porque ejercita también los actores invocados (aborto, cancelación, limpieza), que es donde aparecieron los fallos.
+7. **Los recursos externos (workers) los posee un actor invocado** y se liberan en su limpieza: XState 5 no ejecuta las acciones `exit` de la raíz al detener la máquina.
+8. Sin actores globales a nivel de módulo: la máquina se crea dentro del árbol de React del cliente.
 
 El diagrama de la máquina se diseña en la spec antes de programarla.
 

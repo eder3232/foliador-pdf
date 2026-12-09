@@ -2,6 +2,8 @@
 //   geometria.pdf  — casos difíciles de geometría: /Rotate 0/90/180/270, -90, heredado,
 //                    CropBox desplazado, CropBox mayor que MediaBox, MediaBox con origen negativo.
 //   largo-300.pdf  — 300 páginas con texto y tamaños mezclados (A4, A4 apaisado, carta, oficio).
+//   cifrado.pdf    — 3 páginas protegidas con contraseña de propietario y apertura vacía
+//                    (los PDF "protegidos" de entidades públicas).
 // Adaptado de laboratorio/06-integracion-pdf/06-rotacion-cropbox.mjs.
 import fs from "node:fs";
 import path from "node:path";
@@ -110,6 +112,31 @@ async function largo() {
   fs.writeFileSync(path.join(SALIDA, "largo-300.pdf"), await doc.save());
 }
 
+async function cifrado() {
+  const doc = await PDFDocument.create();
+  const f = await doc.embedFont(StandardFonts.Helvetica);
+  for (let n = 1; n <= 3; n++) {
+    const pg = doc.addPage([595.28, 841.89]);
+    pg.drawText(`Documento protegido - página ${n}`, {
+      x: 72,
+      y: 700,
+      size: 16,
+      font: f,
+    });
+  }
+  doc.encrypt({
+    ownerPassword: "propietario",
+    userPassword: "",
+    permissions: {
+      printing: "highResolution",
+      modifying: false,
+      copying: false,
+    },
+  });
+  fs.writeFileSync(path.join(SALIDA, "cifrado.pdf"), await doc.save());
+}
+
 await geometria();
 await largo();
+await cifrado();
 console.log(`Fixtures generados en ${SALIDA}`);

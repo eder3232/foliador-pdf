@@ -22,14 +22,15 @@ src/
         digital.ts
         mechanical.ts     Numerador mecánico: modelo de máquina, documento y golpe
         handwritten/      Manuscrito: esqueletos procedurales, perfil de escritor, cinemática, modelo de bolígrafo
-    render/               Dibuja la salida de un estilo en un canvas (OffscreenCanvas o DOM): la usan la vista previa y el worker
     pdf/
       stamp.ts            Estampa con @cantoo/pdf-lib (recursos compartidos, contenido propio, sin la API ingenua)
-      worker.ts           Web Worker: carga, estampa, reporta progreso, permite cancelar
+      worker.ts           Web Worker: carga, estampa la página de vista previa o el documento completo, reporta progreso, permite cancelar
+      cliente.ts          Cliente tipado del worker (lado de la página)
+      protocolo.ts        Mensajes entre la página y el worker
   machine/                Máquina XState de la app (una principal) y sus actores invocados
 ```
 
-Regla de dependencias: `lib/folio` no importa nada del resto. `lib/render` y `lib/pdf` importan `lib/folio`. `machine/` y los componentes importan todo lo anterior. Nunca al revés.
+Regla de dependencias: `lib/folio` no importa nada del resto. `lib/pdf` importa `lib/folio`. `machine/` y los componentes importan todo lo anterior. Nunca al revés.
 
 ## Estilos de folio
 
@@ -41,18 +42,20 @@ Tres estilos con la **misma interfaz**: reciben el texto del folio, la semilla, 
 
 | Estilo             | Salida en el PDF                                                                                                    | Notas (evidencia en `docs/analisis/laboratorio-2026-12.md`)                               |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Digital            | Texto vectorial con fuente OFL incrustada                                                                           | Determinista, sin aleatoriedad salvo la de posición si se activa                          |
+| Digital            | Texto con fuente estándar del PDF (Helvetica / Courier), sin incrustar                                              | Determinista, sin aleatoriedad salvo la de posición si se activa                          |
 | Numerador mecánico | Raster: dígitos y texturas incrustados **una vez** y reutilizados en todas las páginas                              | Violeta por defecto; 6 ruedas; tinta que se agota y se recarga; desgaste fijo por rueda   |
 | Manuscrito         | Vector: **un contorno por trazo** (nunca tramos teselados: dejan costuras) + contornos superpuestos para la presión | Por defecto: esqueletos procedurales. v1.1: perfil con la letra del usuario. Solo números |
 
-La vista previa y el worker dibujan la **misma** descripción con la **misma** semilla: lo que se ve es lo que se obtiene.
+La vista previa **es** la página de salida: el worker estampa la página visible con el mismo `stamp()` y pdf.js la dibuja (ADR 0003). No hay un segundo dibujador.
 
 ## Flujo de datos
 
 ```
-Archivo ──► máquina ──► Vista previa: pdf.js dibuja la página ──► estilo(folio, semilla) ──► layout() ──► render en canvas superpuesto
+Archivo ──► máquina ──► Worker (carga con @cantoo/pdf-lib)
                 │
-                └──► Worker: estilo(...) ──► layout() ──► stamp() con @cantoo/pdf-lib ──► Blob ──► descarga
+                ├──► Vista previa: Worker estampa la página visible ──► bytes de 1 página ──► pdf.js la dibuja
+                │
+                └──► Procesar: Worker estampa todas (estilo ──► layout() ──► stamp()) ──► Blob ──► descarga
 ```
 
 ## Sistema de coordenadas
@@ -63,16 +66,17 @@ El origen de los bugs de la versión anterior. Reglas:
 2. **Nunca usar `page.getSize()` para ubicar el folio.** La geometría visible es `CropBox ∩ MediaBox` (con su origen, que no tiene por qué ser `0,0`) más `/Rotate`, que puede venir heredado del árbol de páginas.
 3. **Rotación de página (`/Rotate` 90/180/270):** las esquinas "superior/derecha" se refieren a la página _como se ve_. `layout()` trabaja en el espacio visible y `pageGeometry` lo transforma al espacio sin rotar; la rotación del folio se compensa con la de la página.
 4. **Alineación:** en esquinas derechas el folio se alinea a la derecha usando su recuadro real, para que nunca se salga de la hoja.
-5. **Pivote de rotación del folio:** el punto ancla. La vista previa rota alrededor del mismo punto.
-6. **Vista previa:** pdf.js a escala `s` dibuja 1 pt = `s` px CSS en el espacio visible. Sin otros factores (en la versión anterior había un 1,33 sobrante y el zoom se aplicaba dos veces).
+5. **Pivote de rotación del folio:** el punto ancla.
+6. **Vista previa:** pdf.js dibuja la página ya estampada; no hay conversiones de coordenadas fuera de `layout()` y `pageGeometry` (en la versión anterior había un 1,33 sobrante y el zoom se aplicaba dos veces).
 
 ## Estado (XState v5)
 
-Una máquina principal; las reglas están en el ADR 0001. Esquema inicial (se detalla en la spec de la v1):
+Una máquina principal; las reglas están en el ADR 0001. Detalle en `docs/specs/0001-nucleo-y-estilo-digital.md`:
 
 - `sinArchivo` → `cargando` (invoke `fromPromise`: lee el PDF con pdf.js y su geometría) → `listo` | `errorCarga`
 - `listo` acepta `CONFIG.CAMBIAR` (parcial validado con zod) en cualquier momento; si había un resultado, deja de valer.
 - `listo` → `procesando` (invoke `fromCallback`: el worker; reenvía `PROGRESO`; al salir del estado se termina el worker) → `terminado` (resultado listo para descargar) | `errorProceso`
 - `CANCELAR` en `procesando` vuelve a `listo`. `ARCHIVO.CARGAR` en cualquier estado reinicia el flujo.
+- Región paralela `vistaPrevia`: cada cambio de página, config o semilla reinicia un actor que pide al worker la página estampada.
 
 Las plantillas de configuración se guardan en `localStorage` con un módulo propio, fuera de la máquina.

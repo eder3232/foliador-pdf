@@ -50,3 +50,7 @@ next-env.d.ts
 
 # PDFs de prueba generados (pnpm fixtures)
 /tests/fixtures/*.pdf
+
+# Playwright
+/test-results/
+/playwright-report/
