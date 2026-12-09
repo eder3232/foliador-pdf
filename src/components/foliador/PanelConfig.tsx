@@ -1,17 +1,9 @@
 "use client";
-import { useId, useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Shuffle, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import {
   VARIACION_POR_ESTILO,
@@ -22,34 +14,8 @@ import {
 } from "@/lib/folio/config";
 import { nuevaSemilla } from "@/lib/folio/random";
 import { estadoArchivo } from "@/machine/foliador";
+import { Campo, Selector } from "./campos";
 import { Foliador, useEnviar } from "./contexto";
-
-type Opcion = { valor: string; texto: string; deshabilitada?: boolean };
-
-function Campo({
-  etiqueta,
-  valor,
-  children,
-}: {
-  etiqueta: string;
-  valor?: string;
-  children: (id: string) => ReactNode;
-}) {
-  const id = useId();
-  return (
-    <div className="grid gap-2">
-      <div className="flex items-baseline justify-between gap-2">
-        <Label htmlFor={id}>{etiqueta}</Label>
-        {valor !== undefined && (
-          <span className="text-xs text-muted-foreground tabular-nums">
-            {valor}
-          </span>
-        )}
-      </div>
-      {children(id)}
-    </div>
-  );
-}
 
 function Deslizador(props: {
   etiqueta: string;
@@ -79,41 +45,6 @@ function Deslizador(props: {
           disabled={props.deshabilitado}
           onValueChange={([n]) => props.alCambiar(n)}
         />
-      )}
-    </Campo>
-  );
-}
-
-function Selector(props: {
-  etiqueta: string;
-  valor: string;
-  opciones: Opcion[];
-  deshabilitado: boolean;
-  alCambiar: (v: string) => void;
-}) {
-  return (
-    <Campo etiqueta={props.etiqueta}>
-      {(id) => (
-        <Select
-          value={props.valor}
-          onValueChange={props.alCambiar}
-          disabled={props.deshabilitado}
-        >
-          <SelectTrigger id={id} className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {props.opciones.map((o) => (
-              <SelectItem
-                key={o.valor}
-                value={o.valor}
-                disabled={o.deshabilitada}
-              >
-                {o.texto}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
       )}
     </Campo>
   );
@@ -196,6 +127,9 @@ export function PanelConfig() {
   const mecanico = c.estilo === "mecanico";
   const manuscrito = c.estilo === "manuscrito";
   const simulado = mecanico || manuscrito;
+  const noEscaneado = Foliador.useSelector(
+    (s) => s.context.archivo?.escaneado === false,
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -226,6 +160,23 @@ export function PanelConfig() {
               { valor: "manuscrito", texto: "Manuscrito (lapicero)" },
             ]}
           />
+          {simulado && (
+            <p className="text-xs text-muted-foreground">
+              Es una simulación: no reemplaza el foliado físico cuando la
+              entidad lo exige.
+            </p>
+          )}
+          {simulado && noEscaneado && (
+            <p
+              role="status"
+              data-testid="aviso-digital"
+              className="rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900"
+            >
+              Este PDF no parece escaneado: un folio de sello o a mano puede
+              verse pegado encima del documento. Si se va a imprimir, no hay
+              problema.
+            </p>
+          )}
         </CardContent>
       </Card>
 

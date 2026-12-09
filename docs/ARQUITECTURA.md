@@ -6,7 +6,7 @@
 
 ```
 src/
-  app/                    Rutas de Next (App Router). La página principal monta la app cliente.
+  app/                    Rutas de Next (App Router). La página principal monta la app cliente; /creditos, créditos y licencias.
   components/
     ui/                   Componentes de shadcn/ui (solo los usados)
     foliador/             Componentes de la app ("use client")
@@ -21,6 +21,7 @@ src/
       deriva.ts           Deriva correlacionada entre páginas (posición y giro) de los estilos simulados
       raster.ts           Mapas de píxeles: desenfoque, ruido, distancia al borde, giro
       config.ts           Tipos, valores por defecto y validación (zod)
+    plantillas.ts         Plantillas y última configuración en `localStorage` (recibe el almacén; nunca lanza)
       styles/             Estilos de folio (interfaz común, ver abajo)
         digital.ts
         mecanico/         Numerador mecánico: glifos, máquina, documento (deriva y tinta), golpe, sello (máscara de alfa)
@@ -31,6 +32,7 @@ src/
       estampadorMecanico.ts, estampadorManuscrito.ts   Estampadores de los estilos simulados
       pagina.ts           Tipos comunes del estampado y lectura de las cajas de la página
       worker.ts           Web Worker: carga, estampa la página de vista previa o el documento completo, reporta progreso, permite cancelar
+      origen.ts           ¿Escaneado o nacido digital? (imagen que cubre ≥ 80 % de la página, sin decodificar imágenes)
       cliente.ts          Cliente tipado del worker (lado de la página)
       protocolo.ts        Mensajes entre la página y el worker
   machine/                Máquina XState de la app (una principal) y sus actores invocados
@@ -81,4 +83,6 @@ Una máquina principal; las reglas están en el ADR 0001. Detalle en `docs/specs
 - `CANCELAR` en `procesando` vuelve a `listo`. `ARCHIVO.CARGAR` en cualquier estado reinicia el flujo.
 - Región paralela `vistaPrevia`: cada cambio de página, config o semilla reinicia un actor que pide al worker la página estampada.
 
-Las plantillas de configuración se guardan en `localStorage` con un módulo propio, fuera de la máquina.
+Las plantillas de configuración se guardan en `localStorage` con un módulo propio (`lib/plantillas.ts`), fuera de la máquina: aplicar una es un `CONFIG.CAMBIAR` con la configuración completa. `RecordarConfiguracion` (montado con la app) restaura la última configuración al hidratar y guarda cada cambio suscrito al actor; la tarjeta de plantillas se carga sin SSR porque lee `localStorage` al iniciar.
+
+**Sin conexión:** cada proceso crea su propio worker (para cancelarlo al instante), así que sin red su script sale de la caché HTTP. Funciona con el build de producción (recursos `immutable`); el servidor de desarrollo no cachea, por eso esa prueba corre con `pnpm test:e2e:prod`. Abrir la app sin conexión (service worker) queda fuera de la v1.

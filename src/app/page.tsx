@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { App } from "@/components/foliador/App";
 
 export default function Inicio() {
@@ -12,6 +13,17 @@ export default function Inicio() {
         </div>
       </header>
       <App />
+      <footer className="border-t">
+        <div className="mx-auto flex max-w-7xl flex-wrap gap-x-4 px-4 py-3 text-xs text-muted-foreground">
+          <span>
+            Los PDF se procesan en tu navegador y no se envían a ningún
+            servidor.
+          </span>
+          <Link href="/creditos" className="underline">
+            Créditos y licencias
+          </Link>
+        </div>
+      </footer>
     </>
   );
 }

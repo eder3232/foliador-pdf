@@ -55,7 +55,7 @@ function conectar() {
 
 /** Worker de larga vida que mantiene el PDF abierto para las vistas previas. */
 export interface ClienteVisor {
-  cargar(bytes: ArrayBuffer): Promise<number>;
+  cargar(bytes: ArrayBuffer): Promise<{ paginas: number; escaneado: boolean }>;
   previsualizar(
     indice: number,
     config: FolioConfig,
@@ -71,7 +71,7 @@ export function crearClienteVisor(): ClienteVisor {
       const copia = bytes.slice(0);
       const r = await c.pedir({ tipo: "cargar", bytes: copia }, [copia]);
       if (r.tipo !== "cargado") throw new Error("Respuesta inesperada");
-      return r.paginas;
+      return { paginas: r.paginas, escaneado: r.escaneado };
     },
     async previsualizar(indice, config, semilla) {
       const r = await c.pedir({

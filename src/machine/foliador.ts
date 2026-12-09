@@ -33,6 +33,8 @@ export interface ArchivoCargado {
   nombre: string;
   bytes: ArrayBuffer;
   paginas: number;
+  /** Si parece un escaneo (spec 0004: sobre un PDF nacido digital se avisa). */
+  escaneado: boolean;
   visor: ClienteVisor;
 }
 
@@ -88,8 +90,8 @@ export function cargarArchivoCon(crearVisor: () => ClienteVisor) {
       const visor = crearVisor();
       signal.addEventListener("abort", () => visor.terminar(), { once: true });
       try {
-        const paginas = await visor.cargar(bytes);
-        return { nombre: input.archivo.name, bytes, paginas, visor };
+        const { paginas, escaneado } = await visor.cargar(bytes);
+        return { nombre: input.archivo.name, bytes, paginas, escaneado, visor };
       } catch (e) {
         visor.terminar();
         throw e;

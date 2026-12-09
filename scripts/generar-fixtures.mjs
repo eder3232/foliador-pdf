@@ -4,9 +4,13 @@
 //   largo-300.pdf  — 300 páginas con texto y tamaños mezclados (A4, A4 apaisado, carta, oficio).
 //   cifrado.pdf    — 3 páginas protegidas con contraseña de propietario y apertura vacía
 //                    (los PDF "protegidos" de entidades públicas).
+//   escaneado.pdf  — 4 páginas que son solo una imagen a página completa (un escaneo).
+//   escaneado-ocr.pdf — escaneo con texto encima (OCR); una página con la imagen dentro de
+//                    un formulario (XObject Form), como hacen algunos escáneres.
 // Adaptado de laboratorio/06-integracion-pdf/06-rotacion-cropbox.mjs.
 import fs from "node:fs";
 import path from "node:path";
+import { deflateSync } from "node:zlib";
 import {
   PDFDocument,
   StandardFonts,
@@ -136,7 +140,89 @@ async function cifrado() {
   fs.writeFileSync(path.join(SALIDA, "cifrado.pdf"), await doc.save());
 }
 
+/** PNG en escala de grises: papel con renglones oscuros, como una hoja escaneada. */
+function hojaEscaneada(ancho, alto) {
+  const crc = (b) => {
+    let c = 0xffffffff;
+    for (const x of b) {
+      c ^= x;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    }
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const trozo = (tipo, datos) => {
+    const b = Buffer.alloc(12 + datos.length);
+    b.writeUInt32BE(datos.length, 0);
+    b.write(tipo, 4, "ascii");
+    Buffer.from(datos).copy(b, 8);
+    b.writeUInt32BE(crc(b.subarray(4, 8 + datos.length)), 8 + datos.length);
+    return b;
+  };
+  const filas = Buffer.alloc((ancho + 1) * alto);
+  for (let y = 0; y < alto; y++) {
+    const renglon = y > alto * 0.1 && y < alto * 0.9 && y % 8 < 2;
+    for (let x = 0; x < ancho; x++) {
+      const tinta = renglon && x > ancho * 0.12 && x < ancho * 0.88;
+      filas[y * (ancho + 1) + 1 + x] = tinta
+        ? 60
+        : 236 + ((x * 7 + y * 13) % 9);
+    }
+  }
+  const cabecera = Buffer.alloc(13);
+  cabecera.writeUInt32BE(ancho, 0);
+  cabecera.writeUInt32BE(alto, 4);
+  cabecera[8] = 8; // bits
+  cabecera[9] = 0; // gris
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    trozo("IHDR", cabecera),
+    trozo("IDAT", deflateSync(filas)),
+    trozo("IEND", Buffer.alloc(0)),
+  ]);
+}
+
+async function escaneados() {
+  const A4 = [595.28, 841.89];
+  const png = hojaEscaneada(170, 240);
+
+  const doc = await PDFDocument.create();
+  const imagen = await doc.embedPng(png);
+  for (let n = 0; n < 4; n++) {
+    doc
+      .addPage(A4)
+      .drawImage(imagen, { x: 0, y: 0, width: A4[0], height: A4[1] });
+  }
+  fs.writeFileSync(path.join(SALIDA, "escaneado.pdf"), await doc.save());
+
+  const ocr = await PDFDocument.create();
+  const f = await ocr.embedFont(StandardFonts.Helvetica);
+  const img = await ocr.embedPng(png);
+  for (let n = 0; n < 2; n++) {
+    const pg = ocr.addPage(A4);
+    pg.drawImage(img, { x: 0, y: 0, width: A4[0], height: A4[1] });
+    pg.drawText("Texto reconocido por OCR", {
+      x: 72,
+      y: 700,
+      size: 12,
+      font: f,
+      opacity: 0,
+    });
+  }
+  // Imagen dentro de un formulario: se arma una página aparte y se incrusta como XObject Form.
+  const fuente = await PDFDocument.create();
+  fuente.addPage(A4).drawImage(await fuente.embedPng(png), {
+    x: 0,
+    y: 0,
+    width: A4[0],
+    height: A4[1],
+  });
+  const [formulario] = await ocr.embedPdf(await fuente.save());
+  ocr.addPage(A4).drawPage(formulario, { x: 0, y: 0 });
+  fs.writeFileSync(path.join(SALIDA, "escaneado-ocr.pdf"), await ocr.save());
+}
+
 await geometria();
 await largo();
 await cifrado();
+await escaneados();
 console.log(`Fixtures generados en ${SALIDA}`);

@@ -26,7 +26,7 @@ export type PedidoWorker =
     };
 
 export type RespuestaWorker =
-  | { tipo: "cargado"; id: number; paginas: number }
+  | { tipo: "cargado"; id: number; paginas: number; escaneado: boolean }
   | { tipo: "previa"; id: number; bytes: Uint8Array }
   | { tipo: "progreso"; id: number; progreso: Progreso }
   | { tipo: "procesado"; id: number; bytes: Uint8Array }

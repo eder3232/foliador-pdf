@@ -11,6 +11,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:prod": "playwright test",
     "format": "prettier --write .",
     "check": "next typegen && tsc --noEmit && eslint --cache --cache-location node_modules/.cache/eslint/ && prettier --check . && vitest run --passWithNoTests",
     "fixtures": "node scripts/generar-fixtures.mjs"

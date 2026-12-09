@@ -53,7 +53,8 @@ Toda decisión que cambie el stack, la arquitectura o estas reglas se registra c
 - `pnpm dev` — servidor de desarrollo
 - `pnpm check` — tipos + lint + tests unitarios/integración. Debe tardar poco (objetivo < 30 s); si se vuelve lento, es un problema a arreglar.
 - `pnpm test` — solo tests (Vitest)
-- `pnpm test:e2e` — Playwright (usa el Chrome instalado, `channel: "chrome"`)
+- `pnpm test:e2e` — Playwright contra el servidor de desarrollo (usa el Chrome instalado, `channel: "chrome"`)
+- `pnpm test:e2e:prod` — los mismos e2e contra un build de producción nuevo (incluye "sin conexión", que el servidor de desarrollo no permite)
 - `pnpm fixtures` — genera los PDFs de prueba en `tests/fixtures/` (no se versionan)
 - `pnpm format` — Prettier
 - `pnpm build`

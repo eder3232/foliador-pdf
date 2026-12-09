@@ -18,20 +18,20 @@ import {
 class VisorFalso implements ClienteVisor {
   terminado = false;
   private carga?: {
-    resolver: (n: number) => void;
+    resolver: (r: { paginas: number; escaneado: boolean }) => void;
     rechazar: (e: Error) => void;
   };
   cargando = false;
   cargar() {
     this.cargando = true;
-    return new Promise<number>(
+    return new Promise<{ paginas: number; escaneado: boolean }>(
       (resolver, rechazar) => (this.carga = { resolver, rechazar }),
     );
   }
   terminarCarga(ok: boolean) {
     if (!this.cargando) return;
     this.cargando = false;
-    if (ok) this.carga!.resolver(3);
+    if (ok) this.carga!.resolver({ paginas: 3, escaneado: true });
     else this.carga!.rechazar(new Error("dañado"));
   }
   previsualizar() {

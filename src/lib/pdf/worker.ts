@@ -2,6 +2,7 @@
 // Los PDF del usuario nunca salen del navegador.
 import type { PDFDocument } from "@cantoo/pdf-lib";
 import type { PedidoWorker, Progreso, RespuestaWorker } from "./protocolo";
+import { pareceEscaneado } from "./origen";
 import { cargarPdf, estamparDocumento, estamparPaginaSuelta } from "./stamp";
 
 const ambito = globalThis as unknown as {
@@ -33,6 +34,7 @@ async function atender(p: PedidoWorker): Promise<void> {
         tipo: "cargado",
         id: p.id,
         paginas: documento.getPageCount(),
+        escaneado: pareceEscaneado(documento),
       });
       return;
     }
