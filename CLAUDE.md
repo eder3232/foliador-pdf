@@ -51,6 +51,7 @@ Toda decisión que cambie el stack, la arquitectura o estas reglas se registra c
 ## Comandos
 
 - `pnpm dev` — servidor de desarrollo
+- `pnpm dev:red` — servidor de desarrollo abierto a la red local (para capturar la letra en el celular)
 - `pnpm check` — tipos + lint + tests unitarios/integración. Debe tardar poco (objetivo < 30 s); si se vuelve lento, es un problema a arreglar.
 - `pnpm test` — solo tests (Vitest)
 - `pnpm test:e2e` — Playwright contra el servidor de desarrollo (usa el Chrome instalado, `channel: "chrome"`)

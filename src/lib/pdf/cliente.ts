@@ -1,5 +1,6 @@
 // Cliente del Web Worker (lado de la página). Solo se usa en el navegador.
 import type { FolioConfig } from "@/lib/folio/config";
+import type { Recursos } from "./pagina";
 import type { PedidoWorker, Progreso, RespuestaWorker } from "./protocolo";
 
 /** Pedido sin id (lo asigna `conectar`), conservando cada variante de la unión. */
@@ -60,6 +61,7 @@ export interface ClienteVisor {
     indice: number,
     config: FolioConfig,
     semilla: number,
+    recursos?: Recursos,
   ): Promise<Uint8Array>;
   terminar(): void;
 }
@@ -73,12 +75,13 @@ export function crearClienteVisor(): ClienteVisor {
       if (r.tipo !== "cargado") throw new Error("Respuesta inesperada");
       return { paginas: r.paginas, escaneado: r.escaneado };
     },
-    async previsualizar(indice, config, semilla) {
+    async previsualizar(indice, config, semilla, recursos = {}) {
       const r = await c.pedir({
         tipo: "previsualizar",
         indice,
         config,
         semilla,
+        recursos,
       });
       if (r.tipo !== "previa") throw new Error("Respuesta inesperada");
       return r.bytes;
@@ -93,12 +96,13 @@ export function procesarEnSegundoPlano(
   config: FolioConfig,
   semilla: number,
   alProgreso: (progreso: Progreso) => void,
+  recursos: Recursos = {},
 ): { resultado: Promise<Uint8Array>; cancelar: () => void } {
   const c = conectar();
   const copia = bytes.slice(0);
   const resultado = c
     .pedir(
-      { tipo: "procesar", bytes: copia, config, semilla },
+      { tipo: "procesar", bytes: copia, config, semilla, recursos },
       [copia],
       alProgreso,
     )

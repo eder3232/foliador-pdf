@@ -16,6 +16,8 @@ import {
   type FolioConfig,
 } from "@/lib/folio/config";
 import { nuevaSemilla } from "@/lib/folio/random";
+import type { PerfilLetra } from "@/lib/folio/styles/manuscrito";
+import type { Recursos } from "@/lib/pdf/pagina";
 import type { Progreso } from "@/lib/pdf/protocolo";
 import {
   crearClienteVisor,
@@ -40,6 +42,8 @@ export interface ArchivoCargado {
 
 export interface Contexto {
   config: FolioConfig;
+  /** Perfil de letra propia guardado en este navegador (spec 0005), si hay. */
+  perfil?: PerfilLetra;
   semilla: number;
   seleccionado?: ArchivoElegido;
   archivo?: ArchivoCargado;
@@ -54,6 +58,7 @@ export interface Contexto {
 export type Evento =
   | { type: "ARCHIVO.CARGAR"; archivo: ArchivoElegido }
   | { type: "CONFIG.CAMBIAR"; cambio: unknown }
+  | { type: "PERFIL.CAMBIAR"; perfil: PerfilLetra | undefined }
   | { type: "REGENERAR" }
   | { type: "PAGINA.IR"; indice: number }
   | { type: "PROCESAR" }
@@ -104,7 +109,12 @@ export function cargarArchivoCon(crearVisor: () => ClienteVisor) {
 export function procesarCon(procesar: typeof procesarEnSegundoPlano) {
   return fromCallback<
     Evento,
-    { bytes: ArrayBuffer; config: FolioConfig; semilla: number }
+    {
+      bytes: ArrayBuffer;
+      config: FolioConfig;
+      semilla: number;
+      recursos: Recursos;
+    }
   >(({ input, sendBack }) => {
     let vivo = true;
     const trabajo = procesar(
@@ -114,6 +124,7 @@ export function procesarCon(procesar: typeof procesarEnSegundoPlano) {
       (progreso) => {
         if (vivo) sendBack({ type: "PROGRESO", progreso });
       },
+      input.recursos,
     );
     trabajo.resultado.then(
       (bytes) => vivo && sendBack({ type: "PROCESO.LISTO", bytes }),
@@ -140,10 +151,27 @@ const mantenerVisor = fromCallback<Evento, { visor: ClienteVisor }>(
 
 const previsualizar = fromPromise<
   Uint8Array,
-  { visor: ClienteVisor; indice: number; config: FolioConfig; semilla: number }
+  {
+    visor: ClienteVisor;
+    indice: number;
+    config: FolioConfig;
+    semilla: number;
+    recursos: Recursos;
+  }
 >(({ input }) =>
-  input.visor.previsualizar(input.indice, input.config, input.semilla),
+  input.visor.previsualizar(
+    input.indice,
+    input.config,
+    input.semilla,
+    input.recursos,
+  ),
 );
+
+/** Solo lo que el estilo elegido usa (el perfil viaja al worker solo con "mi letra"). */
+const recursosDe = (c: Contexto): Recursos =>
+  c.config.estilo === "manuscrito" && c.config.letra === "propia"
+    ? { perfil: c.perfil }
+    : {};
 
 export const foliadorMachine = setup({
   types: {
@@ -157,6 +185,9 @@ export const foliadorMachine = setup({
     previsualizar,
   },
   guards: {
+    usaLetraPropia: ({ context }) =>
+      context.config.estilo === "manuscrito" &&
+      context.config.letra === "propia",
     cambioValido: ({ event }) =>
       event.type === "CONFIG.CAMBIAR" &&
       cambioConfigSchema.safeParse(event.cambio).success,
@@ -197,6 +228,9 @@ export const foliadorMachine = setup({
     pagina: 0,
   }),
   on: {
+    "PERFIL.CAMBIAR": {
+      actions: assign({ perfil: ({ event }) => event.perfil }),
+    },
     "ARCHIVO.CARGAR": {
       target: [".archivo.cargando", ".vistaPrevia.inactiva"],
       actions: assign({
@@ -272,6 +306,7 @@ export const foliadorMachine = setup({
                   bytes: context.archivo!.bytes,
                   config: context.config,
                   semilla: context.semilla,
+                  recursos: recursosDe(context),
                 }),
               },
               on: {
@@ -348,6 +383,15 @@ export const foliadorMachine = setup({
           ]),
           target: ".esperando",
         },
+        // Una letra nueva cambia la vista previa solo si se está usando.
+        "PERFIL.CAMBIAR": {
+          guard: and([
+            "hayArchivo",
+            "usaLetraPropia",
+            not(stateIn({ archivo: { abierto: "procesando" } })),
+          ]),
+          target: ".esperando",
+        },
         "PAGINA.IR": {
           guard: "paginaValida",
           target: ".esperando",
@@ -365,6 +409,7 @@ export const foliadorMachine = setup({
               indice: context.pagina,
               config: context.config,
               semilla: context.semilla,
+              recursos: recursosDe(context),
             }),
             onDone: {
               target: "lista",

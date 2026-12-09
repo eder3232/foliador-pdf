@@ -1,5 +1,6 @@
 // Mensajes entre la página y el Web Worker que maneja los PDF.
 import type { FolioConfig } from "@/lib/folio/config";
+import type { Recursos } from "./pagina";
 
 /** Avance real del proceso. Guardar no informa avance (pdf-lib no lo permite). */
 export interface Progreso {
@@ -16,6 +17,7 @@ export type PedidoWorker =
       indice: number;
       config: FolioConfig;
       semilla: number;
+      recursos: Recursos;
     }
   | {
       tipo: "procesar";
@@ -23,6 +25,7 @@ export type PedidoWorker =
       bytes: ArrayBuffer;
       config: FolioConfig;
       semilla: number;
+      recursos: Recursos;
     };
 
 export type RespuestaWorker =

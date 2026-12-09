@@ -45,6 +45,7 @@ async function atender(p: PedidoWorker): Promise<void> {
         p.indice,
         p.config,
         p.semilla,
+        p.recursos,
       );
       ambito.postMessage({ tipo: "previa", id: p.id, bytes }, [bytes.buffer]);
       return;
@@ -69,6 +70,7 @@ async function atender(p: PedidoWorker): Promise<void> {
           }
           if (hechas === total) avisar({ fase: "guardando", hechas, total });
         },
+        p.recursos,
       );
       ambito.postMessage({ tipo: "procesado", id: p.id, bytes }, [
         bytes.buffer,

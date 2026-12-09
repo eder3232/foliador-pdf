@@ -15,6 +15,7 @@ import {
 import { nuevaSemilla } from "@/lib/folio/random";
 import { estadoArchivo } from "@/machine/foliador";
 import { Campo, Selector } from "./campos";
+import { SeccionLetra } from "./SeccionLetra";
 import { Foliador, useEnviar } from "./contexto";
 
 function Deslizador(props: {
@@ -330,6 +331,7 @@ export function PanelConfig() {
             </>
           ) : manuscrito ? (
             <>
+              <SeccionLetra deshabilitado={d} />
               <Selector
                 etiqueta="Tinta"
                 valor={c.tintaLapicero}
@@ -368,13 +370,15 @@ export function PanelConfig() {
                 deshabilitado={d}
                 alCambiar={(n) => cambiar({ alturaManuscritoMm: n })}
               />
-              <Button
-                variant="outline"
-                disabled={d}
-                onClick={() => cambiar({ persona: nuevaSemilla() })}
-              >
-                <UserRound aria-hidden /> Otra persona
-              </Button>
+              {c.letra === "procedural" && (
+                <Button
+                  variant="outline"
+                  disabled={d}
+                  onClick={() => cambiar({ persona: nuevaSemilla() })}
+                >
+                  <UserRound aria-hidden /> Otra persona
+                </Button>
+              )}
             </>
           ) : (
             <>

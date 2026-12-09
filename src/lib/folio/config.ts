@@ -93,6 +93,8 @@ export const folioConfigSchema = z.object({
   tintaLapicero: z.enum(NOMBRES_TINTA_LAPICERO),
   /** Manuscrito: alto aproximado de los números (cada persona lo varía un poco). */
   alturaManuscritoMm: z.number().min(4).max(9),
+  /** Manuscrito: letra procedural o la del usuario (spec 0005; el perfil vive aparte). */
+  letra: z.enum(["procedural", "propia"]),
 });
 
 export type FolioConfig = z.infer<typeof folioConfigSchema>;
@@ -126,6 +128,7 @@ export const CONFIG_POR_DEFECTO: FolioConfig = {
   cuidado: CUIDADO_POR_DEFECTO,
   tintaLapicero: "azul",
   alturaManuscritoMm: 6,
+  letra: "procedural",
 };
 
 /**

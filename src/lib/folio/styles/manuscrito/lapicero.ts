@@ -30,10 +30,16 @@ export interface TrazoFisico {
 /** Remuestreo por longitud de arco; devuelve también la longitud de arco de cada esquina. */
 function remuestrear(t: TrazoMm) {
   const pts = [t.pts[0]];
+  const tiempos = [t.t?.[0] ?? 0];
+  const presiones = [t.presion?.[0] ?? -1];
   const mapa = [0];
   for (let i = 1; i < t.pts.length; i++) {
     const [a, b] = [pts[pts.length - 1], t.pts[i]];
-    if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1e-9) pts.push(b);
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 1e-9) {
+      pts.push(b);
+      tiempos.push(t.t?.[i] ?? 0);
+      presiones.push(t.presion?.[i] ?? -1);
+    }
     mapa.push(pts.length - 1);
   }
   const acum = [0];
@@ -48,6 +54,8 @@ function remuestrear(t: TrazoMm) {
   const x = new Float64Array(n);
   const y = new Float64Array(n);
   const s = new Float64Array(n);
+  const tm = new Float64Array(n);
+  const pr = new Float64Array(n);
   let j = 0;
   for (let i = 0; i < n; i++) {
     const si = (L * i) / (n - 1);
@@ -56,13 +64,19 @@ function remuestrear(t: TrazoMm) {
     const tramo = acum[j + 1] - acum[j] || 1;
     const u = Math.min(1, Math.max(0, (si - acum[j]) / tramo));
     const b = pts[Math.min(j + 1, pts.length - 1)];
+    const k = Math.min(j + 1, pts.length - 1);
     x[i] = pts[j][0] + (b[0] - pts[j][0]) * u;
     y[i] = pts[j][1] + (b[1] - pts[j][1]) * u;
+    tm[i] = tiempos[j] + (tiempos[k] - tiempos[j]) * u;
+    pr[i] =
+      presiones[j] < 0 || presiones[k] < 0
+        ? -1
+        : presiones[j] + (presiones[k] - presiones[j]) * u;
   }
   const esquinas = [...new Set(t.esquinas.map((c) => mapa[c]))]
     .sort((a, b) => a - b)
     .map((c) => acum[c]);
-  return { x, y, s, L, esquinas };
+  return { x, y, s, L, esquinas, tm, pr, conTiempo: t.t !== undefined };
 }
 
 function tangentes(x: Float64Array, y: Float64Array) {
@@ -74,6 +88,66 @@ function tangentes(x: Float64Array, y: Float64Array) {
     gy[i] /= m;
   }
   return { tx: gx, ty: gy };
+}
+
+/** Campana de mínimo-jerk por pieza (lenta en esquinas) × ley de potencia 2/3. */
+function velocidadModelo(
+  esquinas: number[],
+  s: Float64Array,
+  L: number,
+  curv: Float64Array,
+  din: Dinamica,
+): Float64Array {
+  const DS = PASO_MM;
+  const bordes = [0, ...esquinas, L];
+  const pisos = [0.35, ...esquinas.map(() => 0.1), 0.6];
+  const campana = new Float64Array(s.length);
+  for (let i = 0; i < bordes.length - 1; i++) {
+    const [a, b] = [bordes[i], bordes[i + 1]];
+    const alcance = Math.min(1, (b - a) / 2.5) ** 0.5; // piezas cortas no llegan al máximo
+    for (let k = 0; k < s.length; k++) {
+      if (s[k] < a || s[k] > b) continue;
+      const u = (s[k] - a) / Math.max(b - a, 1e-6);
+      const piso = pisos[i] * (1 - u) + pisos[i + 1] * u;
+      const mj = 16 * u * u * (1 - u) * (1 - u);
+      campana[k] = piso + (alcance - piso * alcance) * mj ** 0.6;
+    }
+  }
+  const v = suavizar(
+    Float64Array.from(
+      campana,
+      (b, k) => b * (1 + Math.abs(curv[k]) * 1.4) ** (-1 / 3),
+    ),
+    0.15 / DS,
+  ).map((vk) => Math.min(1.25, Math.max(0.03, vk * din.velocidad * 0.95)));
+
+  return v;
+}
+
+/**
+ * Velocidad medida (letra propia): mm/ms → alturas/s, relativa a la velocidad típica de la
+ * persona; así una persona rápida no sale toda llena de saltos ni una lenta empastada.
+ */
+function velocidadMedida(
+  tm: Float64Array,
+  s: Float64Array,
+  din: Dinamica,
+): Float64Array {
+  const DS = PASO_MM;
+  const n = s.length;
+  const ref = din.velocidadReferencia ?? 6;
+  // Diferencias en una ventana de ±0,25 mm: el muestreo del digitalizador es irregular.
+  const w = Math.max(1, Math.round(0.25 / DS));
+  const crudo = new Float64Array(n);
+  for (let k = 0; k < n; k++) {
+    const [a, b] = [Math.max(0, k - w), Math.min(n - 1, k + w)];
+    const dt = (tm[b] - tm[a]) / 1000;
+    const alturasPorSeg = dt > 0 ? (s[b] - s[a]) / din.alturaMm / dt : ref;
+    crudo[k] = (0.75 * alturasPorSeg) / ref;
+  }
+  return suavizar(crudo, 0.15 / DS).map((vk) =>
+    Math.min(1.25, Math.max(0.03, vk * din.velocidad * 0.95)),
+  );
 }
 
 export function fisicaDelTrazo(
@@ -115,29 +189,10 @@ export function fisicaDelTrazo(
     0.08 / DS,
   );
 
-  // Velocidad: campana de mínimo-jerk por pieza (lenta en esquinas) × ley de potencia 2/3.
-  const bordes = [0, ...m.esquinas, L];
-  const pisos = [0.35, ...m.esquinas.map(() => 0.1), 0.6];
-  const campana = new Float64Array(n);
-  for (let i = 0; i < bordes.length - 1; i++) {
-    const [a, b] = [bordes[i], bordes[i + 1]];
-    const alcance = Math.min(1, (b - a) / 2.5) ** 0.5; // piezas cortas no llegan al máximo
-    for (let k = 0; k < n; k++) {
-      if (s[k] < a || s[k] > b) continue;
-      const u = (s[k] - a) / Math.max(b - a, 1e-6);
-      const piso = pisos[i] * (1 - u) + pisos[i + 1] * u;
-      const mj = 16 * u * u * (1 - u) * (1 - u);
-      campana[k] = piso + (alcance - piso * alcance) * mj ** 0.6;
-    }
-  }
-  const v = suavizar(
-    Float64Array.from(
-      campana,
-      (b, k) => b * (1 + Math.abs(curv[k]) * 1.4) ** (-1 / 3),
-    ),
-    0.15 / DS,
-  ).map((vk) => Math.min(1.25, Math.max(0.03, vk * din.velocidad * 0.95)));
-
+  // Velocidad: la medida (letra propia) o la del modelo.
+  const v = m.conTiempo
+    ? velocidadMedida(m.tm, s, din)
+    : velocidadModelo(m.esquinas, s, L, curv, din);
   // Presión: media de la persona, ruido lento, más al bajar; rampas de apoyo y despegue.
   const ruidoP = ruidoSuave(n, 0.8 / DS, r);
   const apoyo = r.uniforme(0.08, 0.2);
@@ -148,6 +203,8 @@ export function fisicaDelTrazo(
     let pk = persona.presion * (1 + 0.12 * ruidoP[k]) + 0.1 * baja - 0.05;
     pk *= 0.55 + 0.45 * smoothstep(0, apoyo, s[k]);
     pk *= 0.4 + 0.6 * smoothstep(L, L - despegue, s[k]);
+    // Con lápiz, la presión real manda (60 %); la simulada da las rampas y el ruido.
+    if (m.pr[k] >= 0) pk = 0.6 * m.pr[k] + 0.4 * pk;
     p[k] = Math.min(1.1, Math.max(0.03, pk));
   }
 

@@ -26,6 +26,13 @@ export const CREDITOS: Credito[] = [
     enlace: "https://github.com/cantoo-scribe/pdf-lib",
   },
   {
+    nombre: "node-qrcode",
+    paquete: "qrcode",
+    uso: 'Dibuja el código QR para abrir "Mi letra" en el celular',
+    licencia: "MIT",
+    enlace: "https://github.com/soldair/node-qrcode",
+  },
+  {
     nombre: "XState",
     paquete: "xstate",
     uso: "Estados de la aplicación",

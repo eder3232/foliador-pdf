@@ -16,11 +16,17 @@ import { ruidoDePaginas, ruidoSuave } from "./ruido";
 export interface TrazoMm {
   pts: Punto[];
   esquinas: number[];
+  /** Letra propia: tiempo real de cada punto (ms). Sin él, la velocidad sale del modelo. */
+  t?: number[];
+  /** Letra propia con lápiz: presión de cada punto en la escala de la persona, o -1. */
+  presion?: number[];
 }
 
 export interface Dinamica {
   velocidad: number;
   alturaMm: number;
+  /** Letra propia: velocidad típica de la persona (alturas/s) a la que corresponde v ≈ 0,75. */
+  velocidadReferencia?: number;
 }
 
 /** Ruido correlacionado sobre los puntos de control; las esquinas compartidas se mueven juntas. */
@@ -136,6 +142,35 @@ function banderaLegible(trazos: Trazo[]): Trazo[] {
   return [[nueva, ...resto], ...trazos.slice(1)];
 }
 
+/**
+ * Cuánto mover la cifra `actual` para que el hueco VISUAL con la anterior sea `hueco`: el
+ * mínimo por franjas de altura sobre las curvas ya inclinadas (la caja no sirve con letra
+ * inclinada). Puntos en alturas, y hacia arriba.
+ */
+export function desplazamientoVisual(
+  previos: Punto[],
+  actual: Punto[],
+  hueco: number,
+): number {
+  let mejor: number | undefined;
+  for (let y0 = -0.15; y0 < 1.15; y0 += 0.08) {
+    const a = previos.filter((p) => p[1] >= y0 && p[1] < y0 + 0.16);
+    const b = actual.filter((p) => p[1] >= y0 && p[1] < y0 + 0.16);
+    if (a.length && b.length) {
+      const dl =
+        Math.min(...b.map((p) => p[0])) - Math.max(...a.map((p) => p[0]));
+      mejor = mejor === undefined ? dl : Math.min(mejor, dl);
+    }
+  }
+  const minActual = Math.min(...actual.map((p) => p[0]));
+  mejor ??= minActual - Math.max(...previos.map((p) => p[0]));
+  // nunca más atrás que el inicio de la cifra anterior
+  return Math.max(
+    hueco - mejor,
+    Math.min(...previos.map((p) => p[0])) + 0.25 - minActual,
+  );
+}
+
 export function elegirAlofono(persona: Persona, d: string, r: Azar): string {
   const opciones = alofonos(d);
   if (opciones.length === 1 || r() < persona.consistencia)
@@ -198,27 +233,9 @@ export function construirNumero(
     const actual = nueva.flatMap((t) => t.flatMap((p) => catmullRom(p, 8)));
     let hueco = persona.espaciado + r.normal(0, 0.035 * J);
     if (r() < persona.probPegadas) hueco = r.uniforme(0.1, 0.14); // casi se tocan
-    let desplazar = 0;
-    if (previos) {
-      let mejor: number | undefined;
-      for (let y0 = -0.15; y0 < 1.15; y0 += 0.08) {
-        const a = previos.filter((p) => p[1] >= y0 && p[1] < y0 + 0.16);
-        const b = actual.filter((p) => p[1] >= y0 && p[1] < y0 + 0.16);
-        if (a.length && b.length) {
-          const dl =
-            Math.min(...b.map((p) => p[0])) - Math.max(...a.map((p) => p[0]));
-          mejor = mejor === undefined ? dl : Math.min(mejor, dl);
-        }
-      }
-      const minActual = Math.min(...actual.map((p) => p[0]));
-      mejor ??= minActual - Math.max(...previos.map((p) => p[0]));
-      desplazar = hueco - mejor;
-      // nunca más atrás que el inicio de la cifra anterior
-      desplazar = Math.max(
-        desplazar,
-        Math.min(...previos.map((p) => p[0])) + 0.25 - minActual,
-      );
-    }
+    const desplazar = previos
+      ? desplazamientoVisual(previos, actual, hueco)
+      : 0;
     cifras.push(
       nueva.map((t) =>
         t.map((p) => p.map(([x, y]): Punto => [x + desplazar, y])),

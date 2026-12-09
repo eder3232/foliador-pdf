@@ -22,10 +22,12 @@ src/
       raster.ts           Mapas de píxeles: desenfoque, ruido, distancia al borde, giro
       config.ts           Tipos, valores por defecto y validación (zod)
     plantillas.ts         Plantillas y última configuración en `localStorage` (recibe el almacén; nunca lanza)
+    letraPropia.ts        Perfil de letra propia en `localStorage` (spec 0005; nunca lanza)
       styles/             Estilos de folio (interfaz común, ver abajo)
         digital.ts
         mecanico/         Numerador mecánico: glifos, máquina, documento (deriva y tinta), golpe, sello (máscara de alfa)
-        manuscrito/       Manuscrito: esqueletos, persona, composición del número, cinemática y lapicero, raster de la tinta
+        manuscrito/       Manuscrito: esqueletos, persona, composición del número, cinemática y lapicero, raster de la tinta;
+                          letra propia: perfil (formato y validación), muestras (elección y deformación), tiempos (ley 2/3)
     pdf/
       stamp.ts            Estampa con @cantoo/pdf-lib (recursos compartidos, contenido propio, sin la API ingenua); elige el estilo
       selloRaster.ts      Emisión de la tinta raster: imagen con /SMask de 4 bits + Multiply + número invisible (ADR 0004)
@@ -86,3 +88,7 @@ Una máquina principal; las reglas están en el ADR 0001. Detalle en `docs/specs
 Las plantillas de configuración se guardan en `localStorage` con un módulo propio (`lib/plantillas.ts`), fuera de la máquina: aplicar una es un `CONFIG.CAMBIAR` con la configuración completa. `RecordarConfiguracion` (montado con la app) restaura la última configuración al hidratar y guarda cada cambio suscrito al actor; la tarjeta de plantillas se carga sin SSR porque lee `localStorage` al iniciar.
 
 **Sin conexión:** cada proceso crea su propio worker (para cancelarlo al instante), así que sin red su script sale de la caché HTTP. Funciona con el build de producción (recursos `immutable`); el servidor de desarrollo no cachea, por eso esa prueba corre con `pnpm test:e2e:prod`. Abrir la app sin conexión (service worker) queda fuera de la v1.
+
+### Letra propia (spec 0005)
+
+La página `/letra` (`components/letra/`) captura 5 muestras por dígito con Pointer Events y las guarda en `localStorage` con `lib/letraPropia.ts`; nunca van a un servidor: pasan a la PC solo con "Enviar a mi PC" (menú de compartir o descarga) e "Importar mi letra". En el foliador, `RecordarLetra` lleva el perfil a la máquina (`PERFIL.CAMBIAR`, y de nuevo si otra pestaña lo cambia). El perfil no es parte de la configuración: viaja al worker como `recursos` junto a cada pedido, solo con "Mi letra", y el estampador manuscrito lo usa si tiene al menos 3 muestras por dígito; si no, dibuja con la letra procedural y el panel lo avisa. La elección de muestras depende del folio anterior, así que se recorre en orden de página con `cursor`, como la deriva: la vista previa de la página _i_ sale igual que en el documento.

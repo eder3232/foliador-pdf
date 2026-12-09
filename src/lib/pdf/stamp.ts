@@ -14,7 +14,12 @@ import { folioDePagina } from "@/lib/folio/numbering";
 import { aUsuario, geometriaVisible } from "@/lib/folio/pageGeometry";
 import { aleatorioDePagina } from "@/lib/folio/random";
 import { dibujoDigital, type MedidorTexto } from "@/lib/folio/styles/digital";
-import { paginaCruda, type Estampador, type FolioEstampado } from "./pagina";
+import {
+  paginaCruda,
+  type Estampador,
+  type FolioEstampado,
+  type Recursos,
+} from "./pagina";
 import { crearEstampadorManuscrito } from "./estampadorManuscrito";
 import { crearEstampadorMecanico } from "./estampadorMecanico";
 
@@ -56,12 +61,13 @@ export function crearEstampador(
   config: FolioConfig,
   semilla: number,
   total: number,
+  recursos: Recursos = {},
 ): Estampador {
   switch (config.estilo) {
     case "mecanico":
       return crearEstampadorMecanico(doc, config, semilla, total);
     case "manuscrito":
-      return crearEstampadorManuscrito(doc, config, semilla, total);
+      return crearEstampadorManuscrito(doc, config, semilla, total, recursos);
     case "digital":
       return crearEstampadorDigital(doc, config, semilla, total);
   }
@@ -136,6 +142,7 @@ export async function estamparPaginaSuelta(
   indice: number,
   config: FolioConfig,
   semilla: number,
+  recursos: Recursos = {},
 ): Promise<{ bytes: Uint8Array; estampado: FolioEstampado }> {
   const doc = await PDFDocument.create({ updateMetadata: false });
   const [copia] = await doc.copyPages(origen, [indice]);
@@ -145,6 +152,7 @@ export async function estamparPaginaSuelta(
     config,
     semilla,
     origen.getPageCount(),
+    recursos,
   )(copia, indice);
   return { bytes: await doc.save(), estampado };
 }
@@ -155,9 +163,16 @@ export async function estamparDocumento(
   config: FolioConfig,
   semilla: number,
   alAvanzar?: (hechas: number, total: number) => void | Promise<void>,
+  recursos: Recursos = {},
 ): Promise<Uint8Array> {
   const paginas = doc.getPages();
-  const estampar = crearEstampador(doc, config, semilla, paginas.length);
+  const estampar = crearEstampador(
+    doc,
+    config,
+    semilla,
+    paginas.length,
+    recursos,
+  );
   for (let i = 0; i < paginas.length; i++) {
     estampar(paginas[i], i);
     await alAvanzar?.(i + 1, paginas.length);
