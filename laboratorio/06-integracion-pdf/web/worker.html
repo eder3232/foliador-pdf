@@ -1,0 +1,33 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Prueba Web Worker</title>
+<!-- Lanza web/worker-folio.mjs como module worker para cada libreria y reporta. -->
+<script type="module">
+  const q = new URLSearchParams(location.search);
+  const pdf = q.get('pdf') ?? 'entrada/texto_500.pdf';
+  const n = Number(q.get('n') ?? 500);
+  const correr = (lib) => new Promise((ok) => {
+    const w = new Worker('/web/worker-folio.mjs', { type: 'module' });
+    const t0 = performance.now();
+    w.onmessage = (e) => { e.data.msTotalVistoDesdeHilo = Math.round(performance.now() - t0); ok(e.data); w.terminate(); };
+    w.onerror = (e) => ok({ ok: false, lib, error: 'onerror: ' + e.message });
+    w.postMessage({ lib, pdf, n });
+  });
+  // mide si el hilo principal se bloquea: cuenta frames de requestAnimationFrame / ticks mientras corre
+  let ticks = 0, maxHueco = 0, ult = performance.now();
+  const iv = setInterval(() => { const a = performance.now(); maxHueco = Math.max(maxHueco, a - ult); ult = a; ticks++; }, 16);
+  const res = [];
+  for (const lib of ['pdf-lib', '@cantoo/pdf-lib']) {
+    ticks = 0; maxHueco = 0; ult = performance.now();
+    const r = await correr(lib);
+    r.hiloPrincipal = { ticks16ms: ticks, maxHuecoMs: Math.round(maxHueco) };
+    if (r.ok) {
+      const nombre = `07_worker_${lib.replace(/[@/]/g, '_')}_${n}p.pdf`;
+      await fetch('/guardar?nombre=' + nombre, { method: 'POST', body: r.pdf });
+      r.pdf = nombre;
+    }
+    res.push(r);
+  }
+  clearInterval(iv);
+  await fetch('/fin', { method: 'POST', body: JSON.stringify({ ok: true, res }) });
+</script>

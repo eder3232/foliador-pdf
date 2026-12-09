@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Laboratorio 05 — Folio con tu propia letra</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <header class="barra">
+    <h1>Folio a mano con <em>tu</em> letra <small>laboratorio 05 · captura propia + síntesis</small></h1>
+    <nav class="pestanas" role="tablist">
+      <button data-vista="captura" class="activa">1 · Captura</button>
+      <button data-vista="resultados">2 · Resultados</button>
+      <button data-vista="perfil">Perfil (JSON)</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============ CAPTURA ============ -->
+    <section id="vista-captura" class="vista">
+      <div class="ayuda">
+        <p><strong>Escribe cada número 5 veces</strong>, como lo harías al foliar un expediente: rápido y natural,
+          apoyado en la <span class="guia-base">línea base</span> y llegando más o menos a la
+          <span class="guia-sup">guía superior</span>. No intentes hacerlo "bonito": la variación entre muestras es lo que da realismo.</p>
+        <p>Lo ideal es un <strong>lápiz de tableta</strong> (registra presión) o el <strong>dedo en el celular</strong>
+          (usa el <em>modo guiado</em>, a pantalla grande). El mouse da trazos torpes: se suavizan y re-temporizan automáticamente.</p>
+      </div>
+      <div class="estado-captura">
+        <span id="progreso" class="chip"></span>
+        <span id="dispositivo" class="chip"></span>
+        <span id="guardado" class="chip tenue"></span>
+      </div>
+      <div id="aviso-mouse" class="aviso" hidden>
+        Estás capturando con <strong>mouse</strong>. Funciona, pero la letra sale rígida y el tiempo del trazo no es el de una mano con bolígrafo.
+        Mejor: abre esta misma página en tu celular (ver pestaña <em>Perfil</em>) o usa un lápiz de tableta, y luego importa el JSON aquí.
+      </div>
+      <div class="acciones">
+        <button id="btn-guiado" class="primario">Modo guiado (pantalla grande)</button>
+        <button id="btn-demo">Cargar muestras de demostración</button>
+        <button id="btn-borrar-todo" class="peligro">Borrar todo</button>
+        <label class="opcion"><input type="checkbox" id="chk-palma" checked> Ignorar dedo/palma si se usa lápiz</label>
+        <label class="opcion"><input type="checkbox" id="chk-retemp" checked> Mouse: suavizar y re-temporizar</label>
+      </div>
+      <div id="rejilla-captura" class="rejilla-captura"></div>
+    </section>
+
+    <!-- ============ RESULTADOS ============ -->
+    <section id="vista-resultados" class="vista" hidden>
+      <form class="controles" id="controles" onsubmit="return false">
+        <label>Desde <input type="number" id="c-desde" value="127" min="1" max="999999"></label>
+        <label>Hasta <input type="number" id="c-hasta" value="150" min="1" max="999999"></label>
+        <label>Altura <input type="range" id="c-altura" min="3" max="10" step="0.5" value="5"> <output id="o-altura"></output></label>
+        <label>Grosor <input type="range" id="c-ancho" min="0.30" max="0.60" step="0.01" value="0.42"> <output id="o-ancho"></output></label>
+        <label>Espaciado <input type="range" id="c-esp" min="-0.05" max="0.5" step="0.01" value="0.14"> <output id="o-esp"></output></label>
+        <label>Variación <input type="range" id="c-var" min="0" max="2" step="0.05" value="1"> <output id="o-var"></output></label>
+        <label>Saltos de tinta <input type="range" id="c-saltos" min="0" max="3" step="0.1" value="1"> <output id="o-saltos"></output></label>
+        <label>Papel
+          <select id="c-papel">
+            <option value="escaneado">escaneado (#f3f0e8)</option>
+            <option value="blanco">blanco</option>
+          </select>
+        </label>
+        <button type="button" id="btn-regenerar" class="primario">Regenerar</button>
+      </form>
+      <div id="aviso-resultados" class="aviso" hidden></div>
+      <div id="rejilla-folios" class="rejilla-folios"></div>
+      <p id="tiempos" class="tiempos"></p>
+      <h2 class="subtitulo">Lupa <small>(haz clic en una esquina de arriba; se muestran ese folio y los 3 siguientes, a ~16 px/mm)</small></h2>
+      <div id="lupas" class="lupas"></div>
+      <p class="acciones">
+        <button type="button" id="btn-png">Descargar PNG transparente del folio seleccionado (600 ppp)</button>
+      </p>
+    </section>
+
+    <!-- ============ PERFIL ============ -->
+    <section id="vista-perfil" class="vista" hidden>
+      <div class="ayuda">
+        <p>Tu perfil (las 50 muestras con tiempos y presión) se guarda <strong>solo en este navegador</strong> (localStorage).
+          Para llevarlo a otro equipo, expórtalo como JSON.</p>
+        <p><strong>Capturar desde el celular:</strong> en la PC ejecuta
+          <code>python -m http.server 8000 --bind 0.0.0.0</code> dentro de esta carpeta, abre
+          <code>http://IP-de-tu-PC:8000</code> en el celular (misma red Wi-Fi), escribe en <em>modo guiado</em>,
+          pulsa <em>Copiar JSON</em> y envíatelo (WhatsApp/correo); en la PC pégalo abajo y pulsa <em>Importar texto</em>.</p>
+      </div>
+      <div class="acciones">
+        <button id="btn-exportar" class="primario">Exportar JSON (archivo)</button>
+        <label class="boton-archivo">Importar JSON (archivo)<input type="file" id="in-importar" accept="application/json,.json"></label>
+        <button id="btn-copiar">Copiar JSON</button>
+        <button id="btn-importar-texto">Importar texto</button>
+      </div>
+      <pre id="perfil-resumen" class="resumen"></pre>
+      <textarea id="perfil-texto" spellcheck="false" placeholder="Pega aquí un perfil JSON para importarlo…"></textarea>
+    </section>
+  </main>
+
+  <!-- ============ MODO GUIADO ============ -->
+  <div id="guiado" class="modal" hidden>
+    <div class="modal-caja">
+      <div class="guiado-cabecera">
+        <span id="guiado-titulo"></span>
+        <button id="guiado-cerrar">Cerrar</button>
+      </div>
+      <canvas id="guiado-lienzo" class="lienzo-guiado"></canvas>
+      <div class="guiado-botones">
+        <button id="guiado-ant">◀ Anterior</button>
+        <button id="guiado-deshacer">Deshacer trazo</button>
+        <button id="guiado-borrar">Borrar</button>
+        <button id="guiado-sig" class="primario">Siguiente ▶</button>
+      </div>
+      <label class="opcion"><input type="checkbox" id="guiado-auto" checked> Avanzar solo al terminar (1,2 s sin escribir)</label>
+    </div>
+  </div>
+
+  <div id="errores" class="errores" hidden></div>
+
+  <script>
+    // Muestra errores en pantalla (útil al probar con Chrome headless).
+    window.addEventListener('error', function (e) {
+      var box = document.getElementById('errores');
+      box.hidden = false;
+      box.textContent += 'Error: ' + e.message + ' (' + (e.filename || '').split('/').pop() + ':' + e.lineno + ')\n';
+    });
+  </script>
+  <script src="util.js"></script>
+  <script src="perfil.js"></script>
+  <script src="demo.js"></script>
+  <script src="sintesis.js"></script>
+  <script src="boligrafo.js"></script>
+  <script src="papel.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

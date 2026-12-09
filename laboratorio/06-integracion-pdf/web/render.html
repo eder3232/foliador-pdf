@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Render pdf.js</title>
+<!--
+  Renderiza paginas de PDFs con pdfjs-dist (desde node_modules local) y las sube como PNG.
+  Parametros: ?trabajos=<JSON [{pdf, paginas:[1,2], escala, nombre}]>
+-->
+<script type="module">
+  import * as pdfjs from '/node_modules/pdfjs-dist/build/pdf.min.mjs';
+  pdfjs.GlobalWorkerOptions.workerSrc = '/node_modules/pdfjs-dist/build/pdf.worker.min.mjs';
+  const log = (m) => fetch('/log', { method: 'POST', body: String(m) });
+  const trabajos = JSON.parse(new URLSearchParams(location.search).get('trabajos'));
+  const res = [];
+  try {
+    for (const t of trabajos) {
+      const tarea = pdfjs.getDocument({ url: '/' + t.pdf });
+      let doc;
+      try { doc = await tarea.promise; } catch (e) { res.push({ nombre: t.nombre, error: String(e) }); continue; }
+      for (const n of t.paginas) {
+        let pg;
+        try { pg = await doc.getPage(n); } catch (e) { res.push({ nombre: `${t.nombre}_p${n}`, error: String(e) }); continue; }
+        const vp = pg.getViewport({ scale: t.escala ?? 1.5 }); // respeta /Rotate y CropBox
+        const cv = document.createElement('canvas');
+        cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+        const t0 = performance.now();
+        await pg.render({ canvas: cv, viewport: vp }).promise;
+        const msRender = Math.round(performance.now() - t0);
+        const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
+        const nombre = `${t.nombre}_p${n}.png`;
+        await fetch('/guardar?nombre=' + nombre, { method: 'POST', body: blob });
+        res.push({ nombre, w: cv.width, h: cv.height, rotate: pg.rotate, view: pg.view, msRender });
+      }
+      await tarea.destroy();
+    }
+    await fetch('/fin', { method: 'POST', body: JSON.stringify({ ok: true, version: pdfjs.version, res }) });
+  } catch (e) {
+    await log(e.stack ?? e);
+    await fetch('/fin', { method: 'POST', body: JSON.stringify({ ok: false, error: String(e) }) });
+  }
+</script>

@@ -39,3 +39,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# laboratorio: se versionan el código y los informes; no las salidas, datos descargados ni dependencias
+/laboratorio/**/node_modules/
+/laboratorio/**/datos/
+/laboratorio/**/salida/
+/laboratorio/**/entrada/
+/laboratorio/**/*.pdf
+/laboratorio/**/__pycache__/
+
+# PDFs de prueba generados (pnpm fixtures)
+/tests/fixtures/*.pdf

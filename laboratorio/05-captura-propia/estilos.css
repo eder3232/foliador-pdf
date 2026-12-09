@@ -1,0 +1,115 @@
+/* estilos.css — laboratorio 05 (sin dependencias) */
+:root {
+  --tinta: rgb(30, 45, 140);
+  --fondo: #eceef2;
+  --panel: #ffffff;
+  --borde: #d5d9e2;
+  --texto: #1f2430;
+  --tenue: #6b7385;
+  --peligro: #b3261e;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+}
+.barra {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px;
+  padding: 10px 18px; background: #1d2a5c; color: #fff;
+}
+.barra h1 { font-size: 18px; margin: 0; font-weight: 600; }
+.barra h1 em { color: #a9c1ff; }
+.barra h1 small { font-weight: 400; opacity: .7; font-size: 12px; margin-left: 6px; }
+.pestanas { display: flex; gap: 4px; }
+.pestanas button {
+  background: transparent; color: #dfe6ff; border: 1px solid #4d5d9a; border-radius: 6px;
+  padding: 6px 12px; cursor: pointer; font: inherit;
+}
+.pestanas button.activa { background: #fff; color: #1d2a5c; border-color: #fff; font-weight: 600; }
+main { padding: 14px 18px 40px; }
+.vista[hidden] { display: none; }
+.ayuda { background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; padding: 8px 14px; max-width: 1100px; }
+.ayuda p { margin: 6px 0; }
+.guia-base { border-bottom: 2px solid #7f95bf; }
+.guia-sup { border-bottom: 2px dashed #b9c6e0; }
+.estado-captura { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.chip { background: var(--panel); border: 1px solid var(--borde); border-radius: 999px; padding: 3px 10px; }
+.chip.tenue { color: var(--tenue); }
+.aviso { background: #fff6dc; border: 1px solid #e8cf7a; border-radius: 8px; padding: 8px 12px; margin: 8px 0; max-width: 1100px; }
+.acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+button, .boton-archivo {
+  font: inherit; padding: 7px 12px; border-radius: 6px; border: 1px solid var(--borde);
+  background: var(--panel); color: var(--texto); cursor: pointer;
+}
+button:hover, .boton-archivo:hover { border-color: #8f9bb8; }
+button.primario { background: #2b3f8f; color: #fff; border-color: #2b3f8f; }
+button.peligro { color: var(--peligro); }
+.boton-archivo input { display: none; }
+.opcion { display: inline-flex; align-items: center; gap: 4px; color: var(--tenue); }
+
+/* ---- rejilla de captura ---- */
+.rejilla-captura { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 10px 22px; }
+.fila-digito { display: flex; align-items: flex-start; gap: 8px; }
+.fila-digito .etiqueta {
+  width: 34px; font-size: 26px; font-weight: 700; color: #2b3f8f; text-align: center; padding-top: 36px;
+}
+.celda { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.celda canvas.lienzo-celda {
+  width: 96px; height: 116px; border: 1px solid var(--borde); border-radius: 6px; background: #fffdf8;
+  touch-action: none; cursor: crosshair; display: block;
+}
+.celda.llena canvas.lienzo-celda { border-color: #9fb0d6; }
+.celda .mini { display: flex; gap: 3px; }
+.celda .mini button { padding: 1px 6px; font-size: 11px; color: var(--tenue); }
+
+/* ---- resultados ---- */
+.controles {
+  display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center;
+  background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; padding: 8px 12px;
+}
+.controles label { display: inline-flex; align-items: center; gap: 6px; }
+.controles input[type=number] { width: 80px; font: inherit; padding: 3px 5px; }
+.controles input[type=range] { width: 110px; }
+.controles output { min-width: 52px; color: var(--tenue); font-variant-numeric: tabular-nums; }
+.rejilla-folios { display: grid; grid-template-columns: repeat(auto-fill, 322px); gap: 12px; margin-top: 12px; }
+.tile { margin: 0; cursor: pointer; }
+.tile canvas { display: block; width: 320px; height: 190px; border: 1px solid #c9ccd4; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.tile.sel canvas { outline: 3px solid #5b7be0; }
+.tile figcaption { font-size: 12px; color: var(--tenue); padding: 2px 2px 0; }
+.subtitulo { font-size: 16px; margin: 22px 0 8px; }
+.subtitulo small { font-weight: 400; color: var(--tenue); font-size: 12px; }
+.lupas { display: grid; grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); gap: 12px; }
+.lupas figure { margin: 0; }
+.lupas canvas { display: block; width: 100%; max-width: 640px; border: 1px solid #c9ccd4; }
+.lupas figcaption { font-size: 12px; color: var(--tenue); }
+
+/* ---- perfil ---- */
+.resumen { background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; padding: 10px 12px; max-width: 1100px; white-space: pre-wrap; }
+#perfil-texto { width: 100%; max-width: 1100px; height: 160px; font: 12px/1.3 ui-monospace, Consolas, monospace; }
+
+/* ---- modo guiado ---- */
+.modal { position: fixed; inset: 0; background: rgba(15, 20, 40, .72); display: flex; align-items: center; justify-content: center; z-index: 10; }
+.modal[hidden] { display: none; }
+.modal-caja { background: var(--panel); border-radius: 12px; padding: 12px; width: min(96vw, 600px); }
+.guiado-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 16px; }
+.guiado-cabecera strong { font-size: 22px; color: #2b3f8f; }
+.lienzo-guiado {
+  display: block; width: 100%; height: min(62vh, 430px); border: 1px solid var(--borde); border-radius: 8px;
+  background: #fffdf8; touch-action: none;
+}
+.guiado-botones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+.guiado-botones button { padding: 12px 4px; }
+
+.errores { position: fixed; bottom: 0; left: 0; right: 0; background: #b3261e; color: #fff; padding: 8px 12px; white-space: pre-wrap; font: 12px monospace; z-index: 20; }
+
+@media (max-width: 640px) {
+  main { padding: 10px; }
+  .rejilla-captura { grid-template-columns: 1fr; }
+  .fila-digito { flex-wrap: wrap; }
+  .celda canvas.lienzo-celda { width: 58px; height: 72px; }
+  .fila-digito .etiqueta { padding-top: 18px; width: 22px; font-size: 20px; }
+}
+.chip:empty { display: none; }
+.tiempos { color: var(--tenue); font-size: 12px; margin: 6px 0 0; }

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Laboratorio de folios — resultados</title>
+<style>
+  :root { --tinta:#1e2d8c; --borde:#d9d6cf; --fondo:#f6f5f2; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui, "Segoe UI", sans-serif; color:#222; background:var(--fondo); }
+  header { background:#1b2440; color:#fff; padding:20px 32px; }
+  header h1 { margin:0 0 4px; font-size:22px; }
+  header p { margin:0; opacity:.8; }
+  nav { position:sticky; top:0; background:#fff; border-bottom:1px solid var(--borde); padding:8px 32px; display:flex; gap:16px; flex-wrap:wrap; z-index:2; }
+  nav a { color:var(--tinta); text-decoration:none; font-weight:600; font-size:14px; }
+  main { max-width:1400px; margin:0 auto; padding:24px 32px 64px; }
+  section { background:#fff; border:1px solid var(--borde); border-radius:10px; padding:20px 24px; margin-bottom:28px; }
+  h2 { margin:0 0 8px; font-size:20px; }
+  .meta { display:flex; gap:10px; flex-wrap:wrap; margin:6px 0 12px; }
+  .chip { padding:2px 10px; border-radius:999px; font-size:13px; font-weight:600; border:1px solid; }
+  .si { color:#1d6b35; border-color:#9fd3ae; background:#eef9f1; }
+  .cond { color:#8a5a00; border-color:#ecd08f; background:#fff8e6; }
+  .no { color:#a12a2a; border-color:#eab0b0; background:#fdf0f0; }
+  .neutro { color:#444; border-color:#ccc; background:#f4f4f4; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(420px,1fr)); gap:16px; margin-top:12px; }
+  figure { margin:0; }
+  figure img { width:100%; border:1px solid var(--borde); border-radius:6px; display:block; cursor:zoom-in; background:#fff; }
+  figcaption { font-size:13px; color:#555; margin-top:4px; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { border-bottom:1px solid var(--borde); padding:8px 10px; text-align:left; vertical-align:top; }
+  th { background:#faf9f6; }
+  ul { margin:6px 0; padding-left:20px; }
+  a.inf { font-size:13px; }
+  #zoom { position:fixed; inset:0; background:rgba(0,0,0,.85); display:none; align-items:center; justify-content:center; z-index:9; cursor:zoom-out; }
+  #zoom img { max-width:96vw; max-height:96vh; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Laboratorio de folios: resultados de los 6 experimentos</h1>
+  <p>Foliador PDF · 9 dic 2026 · Haz clic en cualquier imagen para ampliarla. Los puntajes de realismo son autoevaluaciones de cada experimento, revisadas por Claude.</p>
+</header>
+<nav>
+  <a href="#resumen">Resumen</a><a href="#e01">01 Numerador mecánico</a><a href="#e02">02 Fuente manuscrita</a>
+  <a href="#e03">03 Trazos procedurales</a><a href="#e04">04 Dataset UJI</a><a href="#e05">05 Tu propia letra</a><a href="#e06">06 Llevarlo al PDF</a>
+</nav>
+<main>
+
+<section id="resumen">
+  <h2>Resumen</h2>
+  <table>
+    <tr><th>#</th><th>Método</th><th>Realismo</th><th>Recomendación</th><th>Lo que lo delata todavía</th></tr>
+    <tr><td>01</td><td>Sello de numerador mecánico: glifos propios, ruedas desalineadas, tinta y presión simuladas</td><td>7/10 escaneado · 5,5/10 sobre PDF digital</td><td><span class="chip si">Sí</span> violeta por defecto</td><td>Geometría de los dígitos demasiado perfecta; huecos de tinta que no siguen la fibra del papel</td></tr>
+    <tr><td>02</td><td>Fuentes manuscritas de Windows con deformaciones</td><td>2/10 sin trucos · 4–5/10 con trucos</td><td><span class="chip no">No</span></td><td>Mismo gesto repetido (bandera del 1, gancho del 7); puntas de rotulador; licencia de las fuentes no permite usarlas en la web</td></tr>
+    <tr><td>03</td><td>Esqueletos de trazo diseñados + cinemática + bolígrafo simulado</td><td>7/10 tamaño real · 6/10 ampliado</td><td><span class="chip si">Sí</span> como motor base y respaldo</td><td>Todas las variantes salen del mismo esqueleto; trazo algo limpio, tipo gel</td></tr>
+    <tr><td>04</td><td>Trazos reales del dataset UJI (60 escritores de España) + bolígrafo</td><td>7/10</td><td><span class="chip cond">Con condiciones</span></td><td>Solo 2 muestras por dígito; estilo español (1 con bandera larga, 7 cruzado) puede verse extranjero</td></tr>
+    <tr><td>05</td><td>Captura de tu propia letra en el navegador + síntesis</td><td>6/10 con letra demo · se espera 8–9/10 con letra real (lápiz o dedo)</td><td><span class="chip si">Sí</span> como modo "más realista"</td><td>Con mouse la forma sale torpe; espaciado entre dígitos aún fijo</td></tr>
+    <tr><td>06</td><td>Integración en PDF con JavaScript</td><td>—</td><td><span class="chip si">Factible</span> con <code>@cantoo/pdf-lib</code></td><td>Ver riesgos en su sección</td></tr>
+  </table>
+</section>
+
+<section id="e01">
+  <h2>01 · Numerador mecánico</h2>
+  <div class="meta"><span class="chip si">Recomendado</span><span class="chip neutro">Imagen (raster) en el PDF</span><span class="chip neutro">500 págs ≈ +3,3 MB</span></div>
+  <p>Dígitos dibujados como ruedas de numerador (sin fuente del sistema). Variación en tres niveles: lo fijo de la máquina (cada rueda con su desalineación y desgaste), lo que cambia en el documento (tinta que se agota y se recarga cada 8–15 páginas) y cada golpe (presión, posición, rotación, doble golpe ocasional). Tinta con mezcla Multiply.</p>
+  <div class="grid">
+    <figure><img src="01-numerador-mecanico/salida/hoja.png"><figcaption>Violeta sobre papel escaneado (folios 000127–000150)</figcaption></figure>
+    <figure><img src="01-numerador-mecanico/salida/hoja-azul.png"><figcaption>Azul de sello</figcaption></figure>
+    <figure><img src="01-numerador-mecanico/salida/hoja-blanco.png"><figcaption>Sobre un PDF digital en blanco: aquí se nota más artificial</figcaption></figure>
+    <figure><img src="01-numerador-mecanico/salida/detalle.png"><figcaption>Detalle ampliado (incluye "N°" y marco de la base, que quedan apagados por defecto)</figcaption></figure>
+  </div>
+  <p><a class="inf" href="01-numerador-mecanico/INFORME.md">Informe completo</a></p>
+</section>
+
+<section id="e02">
+  <h2>02 · Fuente manuscrita (control negativo)</h2>
+  <div class="meta"><span class="chip no">No recomendado</span></div>
+  <p>Ink Free, Segoe Print, Segoe Script y MV Boli, con deformación elástica, variación de grosor, textura de tinta y simulación de escaneo. La forma varía, pero el <em>gesto</em> se repite en todos los folios. Además, la licencia de esas fuentes prohíbe servirlas desde una web.</p>
+  <div class="grid">
+    <figure><img src="02-fuente-manuscrita/salida/hoja-ingenua.png"><figcaption>Fuente tal cual: 2/10</figcaption></figure>
+    <figure><img src="02-fuente-manuscrita/salida/hoja.png"><figcaption>Con todos los trucos (Ink Free): 4–5/10</figcaption></figure>
+    <figure><img src="02-fuente-manuscrita/salida/comparacion-fuentes.png"><figcaption>Comparación de fuentes</figcaption></figure>
+    <figure><img src="02-fuente-manuscrita/salida/detalle.png"><figcaption>Detalle ampliado</figcaption></figure>
+  </div>
+  <p><a class="inf" href="02-fuente-manuscrita/INFORME.md">Informe completo</a></p>
+</section>
+
+<section id="e03">
+  <h2>03 · Trazos procedurales (esqueletos diseñados)</h2>
+  <div class="meta"><span class="chip si">Recomendado como motor base</span><span class="chip neutro">~8 KB por folio (PNG) · ~5 KB (vector comprimido)</span></div>
+  <p>Cada dígito es un trazo con el orden real de escritura (1 con gancho, 7 cruzado, 4 abierto o cerrado…). Cada "escritor" tiene un perfil fijo; cada folio suma variación correlacionada y deriva por cansancio. La velocidad de la mano (ley 2/3) controla el grosor y la tinta del bolígrafo.</p>
+  <div class="grid">
+    <figure><img src="03-esqueletos-procedurales/salida/hoja.png"><figcaption>Papel escaneado (127–150)</figcaption></figure>
+    <figure><img src="03-esqueletos-procedurales/salida/hoja-blanco.png"><figcaption>Papel blanco digital</figcaption></figure>
+    <figure><img src="03-esqueletos-procedurales/salida/escritores.png"><figcaption>3 escritores distintos</figcaption></figure>
+    <figure><img src="03-esqueletos-procedurales/salida/detalle.png"><figcaption>Detalle del trazo</figcaption></figure>
+    <figure><img src="03-esqueletos-procedurales/salida/deriva.png"><figcaption>Folios 1–150 del mismo escritor (deriva por cansancio)</figcaption></figure>
+    <figure><img src="03-esqueletos-procedurales/salida/raster-vs-vector.png"><figcaption>Imagen (raster) vs vector</figcaption></figure>
+  </div>
+  <p><a class="inf" href="03-esqueletos-procedurales/INFORME.md">Informe completo</a></p>
+</section>
+
+<section id="e04">
+  <h2>04 · Dataset UJI (trazos reales)</h2>
+  <div class="meta"><span class="chip cond">Con condiciones</span><span class="chip neutro">CC BY 4.0 (requiere atribución)</span><span class="chip neutro">~6 KB por escritor (gzip)</span></div>
+  <p>Trazos reales de 60 escritores de la Universitat Jaume I (España), suavizados, con un escritor por expediente y el mismo modelo de bolígrafo. La forma convence por ser real, pero solo hay 2 muestras por dígito y el estilo es español (107 de 120 sietes cruzados, 101 de 120 unos con bandera larga).</p>
+  <div class="grid">
+    <figure><img src="04-dataset-uji/salida/muestras-crudas.png"><figcaption>Datos crudos del dataset</figcaption></figure>
+    <figure><img src="04-dataset-uji/salida/hoja.png"><figcaption>Un escritor, papel escaneado</figcaption></figure>
+    <figure><img src="04-dataset-uji/salida/hoja-blanco.png"><figcaption>Papel blanco</figcaption></figure>
+    <figure><img src="04-dataset-uji/salida/escritores.png"><figcaption>3 escritores</figcaption></figure>
+    <figure><img src="04-dataset-uji/salida/detalle.png"><figcaption>Detalle</figcaption></figure>
+  </div>
+  <p><a class="inf" href="04-dataset-uji/INFORME.md">Informe completo</a></p>
+</section>
+
+<section id="e05">
+  <h2>05 · Tu propia letra (prototipo interactivo)</h2>
+  <div class="meta"><span class="chip si">Recomendado como modo "más realista"</span><span class="chip neutro">Perfil ≈ 45–150 KB</span></div>
+  <p>Escribes cada dígito 5 veces (con lápiz o con el dedo en el celular; el mouse da peores resultados) y el sistema sintetiza los folios con tu letra, sin repetir muestras entre folios consecutivos. Las imágenes usan una <strong>letra de demostración sintética</strong>; el resultado real depende de tu letra.</p>
+  <p><strong><a href="05-captura-propia/index.html">▶ Abrir el prototipo y probarlo con tu letra</a></strong> · <a href="05-captura-propia/index.html?demo=1">ver con datos demo</a></p>
+  <div class="grid">
+    <figure><img src="05-captura-propia/salida/captura.png"><figcaption>Pantalla de captura</figcaption></figure>
+    <figure><img src="05-captura-propia/salida/resultado-demo.png"><figcaption>Resultado con letra demo</figcaption></figure>
+    <figure><img src="05-captura-propia/salida/lupa-demo.png"><figcaption>Lupa</figcaption></figure>
+    <figure><img src="05-captura-propia/salida/guiado-celular.png"><figcaption>Modo guiado para celular</figcaption></figure>
+    <figure><img src="05-captura-propia/salida/mouse-sin-mitigar.png"><figcaption>Con mouse, sin corrección</figcaption></figure>
+    <figure><img src="05-captura-propia/salida/mouse-mitigado.png"><figcaption>Con mouse, con corrección del tiempo del trazo</figcaption></figure>
+  </div>
+  <p><a class="inf" href="05-captura-propia/INFORME.md">Informe completo</a></p>
+</section>
+
+<section id="e06">
+  <h2>06 · Llevarlo al PDF</h2>
+  <div class="meta"><span class="chip si">Factible</span><span class="chip neutro">Librería: @cantoo/pdf-lib 2.11.1 (MIT)</span></div>
+  <table>
+    <tr><th>Pregunta</th><th>Resultado</th></tr>
+    <tr><td>Librería</td><td><code>pdf-lib</code> sin versiones desde 2021 y <strong>corrompe PDFs cifrados</strong>; <code>@cantoo/pdf-lib</code> (misma API, activo) los abre y guarda bien.</td></tr>
+    <tr><td>Multiply y opacidad</td><td>Soportados en texto, trazos e imágenes (<code>/BM /Multiply</code> verificado).</td></tr>
+    <tr><td>Sello raster, 500 págs</td><td>Reutilizando imágenes: +0,26 MB en 0,85 s. Un PNG distinto por página: +51 MB, 11 s.</td></tr>
+    <tr><td>Manuscrito vectorial, 500 págs</td><td>API de alto nivel: +2,7 MB. Contenido propio con estados compartidos: +1 MB en 1,2 s.</td></tr>
+    <tr><td>Calidad visual</td><td>Partir el trazo en tramos deja <strong>costuras visibles</strong> en pdf.js y PDFium; un contorno por trazo se ve limpio.</td></tr>
+    <tr><td>Web Worker</td><td>500 páginas en ~1 s dentro del worker, sin bloquear la interfaz.</td></tr>
+    <tr><td>Rotación y CropBox</td><td><code>getSize()</code> no sirve; con la receta del experimento el folio quedó bien en 11 de 11 casos.</td></tr>
+    <tr><td>Peor caso detectado</td><td>Páginas que comparten recursos + API de alto nivel: el archivo llega a +519 MB. Hay que controlarlo.</td></tr>
+  </table>
+  <div class="grid">
+    <figure><img src="06-integracion-pdf/salida/05_costuras_comparacion.png"><figcaption>Costuras al partir el trazo vs contorno único</figcaption></figure>
+    <figure><img src="06-integracion-pdf/salida/06_rotaciones_montaje.png"><figcaption>Folio "arriba a la derecha" en páginas rotadas y con CropBox</figcaption></figure>
+    <figure><img src="06-integracion-pdf/salida/render_02_blend_cantoo_p1.png"><figcaption>Mezcla Multiply renderizada (cantoo)</figcaption></figure>
+    <figure><img src="06-integracion-pdf/salida/render_07_worker_p1.png"><figcaption>Página estampada dentro del Web Worker</figcaption></figure>
+  </div>
+  <p><a class="inf" href="06-integracion-pdf/INFORME.md">Informe completo</a></p>
+</section>
+
+</main>
+<div id="zoom"><img alt=""></div>
+<script>
+  const z = document.getElementById('zoom'), zi = z.querySelector('img');
+  document.querySelectorAll('figure img').forEach(i => i.addEventListener('click', () => { zi.src = i.src; z.style.display = 'flex'; }));
+  z.addEventListener('click', () => { z.style.display = 'none'; });
+</script>
+</body>
+</html>

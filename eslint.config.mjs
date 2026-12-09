@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Experimentos fuera de la app (ver docs/analisis/laboratorio-2026-12.md)
+    "laboratorio/**",
   ]),
 ]);
 
