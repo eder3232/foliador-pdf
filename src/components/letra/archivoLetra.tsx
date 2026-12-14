@@ -2,7 +2,7 @@
 // Exportar ("Enviar a mi PC") e importar el perfil de letra (spec 0005, puntos 8 y 9).
 import { useId, useRef, useState, type DragEvent } from "react";
 import { Upload } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Alert, Button } from "@eder3232/forge-ui/core";
 import {
   estadisticas,
   perfilATexto,
@@ -82,8 +82,8 @@ export function ImportarLetra({
   return (
     <div
       className={
-        "grid gap-2 rounded-md border border-dashed p-2" +
-        (encima ? " border-primary bg-accent" : "")
+        "grid gap-2 rounded border border-dashed p-2 " +
+        (encima ? "border-primary bg-primary-soft" : "border-border")
       }
       onDragOver={(e) => {
         e.preventDefault();
@@ -104,33 +104,36 @@ export function ImportarLetra({
           e.target.value = "";
         }}
       />
-      <Button variant="outline" onClick={() => entrada.current?.click()}>
-        <Upload aria-hidden /> Importar mi letra
+      <Button
+        variant="outlined"
+        color="neutral"
+        startIcon={<Upload />}
+        onClick={() => entrada.current?.click()}
+      >
+        Importar mi letra
       </Button>
-      <p className="text-xs text-muted-foreground">
+      <p className="text-caption text-muted-foreground">
         Elige o suelta aquí el archivo <code>{NOMBRE_ARCHIVO}</code>.
       </p>
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      {error && <Alert severity="error">{error}</Alert>}
       {pendiente && (
-        <div role="alert" className="grid gap-2 text-sm">
-          <p>Ya hay una letra guardada en este navegador. ¿Reemplazarla?</p>
-          <div className="flex gap-2">
-            <Button size="sm" onClick={() => aplicar(pendiente)}>
+        <Alert
+          severity="warning"
+          title="Ya hay una letra guardada en este navegador. ¿Reemplazarla?"
+        >
+          <div className="mt-1 flex gap-2">
+            <Button variant="contained" onClick={() => aplicar(pendiente)}>
               Reemplazar
             </Button>
             <Button
-              size="sm"
-              variant="outline"
+              variant="outlined"
+              color="neutral"
               onClick={() => setPendiente(undefined)}
             >
               Cancelar
             </Button>
           </div>
-        </div>
+        </Alert>
       )}
     </div>
   );

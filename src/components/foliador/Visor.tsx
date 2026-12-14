@@ -1,9 +1,9 @@
 "use client";
 // Vista previa (ADR 0002 y 0003): pdf.js dibuja la página ya estampada por el worker.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import * as pdfjs from "pdfjs-dist";
 import { ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Alert, Button, IconButton, Tooltip } from "@eder3232/forge-ui/core";
 import { Foliador, useEnviar } from "./contexto";
 
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
@@ -89,85 +89,100 @@ export default function Visor() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label="Página anterior"
+        <BotonIcono
+          etiqueta="Página anterior"
           disabled={pagina <= 0}
           onClick={() => ir(pagina - 1)}
         >
           <ChevronLeft />
-        </Button>
-        <span className="text-sm tabular-nums" data-testid="pagina">
+        </BotonIcono>
+        <span className="text-body tabular-nums" data-testid="pagina">
           Página {total ? pagina + 1 : 0} de {total}
         </span>
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label="Página siguiente"
+        <BotonIcono
+          etiqueta="Página siguiente"
           disabled={pagina >= total - 1}
           onClick={() => ir(pagina + 1)}
         >
           <ChevronRight />
-        </Button>
+        </BotonIcono>
         <div className="ml-auto flex items-center gap-1">
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Alejar"
+          <BotonIcono
+            etiqueta="Alejar"
             disabled={indiceZoom === 0}
             onClick={() => setZoom(indiceZoom > 0 ? ZOOMS[indiceZoom - 1] : 1)}
           >
             <Minus />
-          </Button>
-          <Button variant="ghost" onClick={() => setZoom("ajustar")}>
+          </BotonIcono>
+          <Button
+            variant="text"
+            color="neutral"
+            className="min-w-20 tabular-nums"
+            onClick={() => setZoom("ajustar")}
+          >
             {zoom === "ajustar" ? "Ajustado" : `${Math.round(zoom * 100)} %`}
           </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            aria-label="Acercar"
+          <BotonIcono
+            etiqueta="Acercar"
             disabled={indiceZoom === ZOOMS.length - 1}
             onClick={() =>
               setZoom(indiceZoom >= 0 ? ZOOMS[indiceZoom + 1] : 1.25)
             }
           >
             <Plus />
-          </Button>
+          </BotonIcono>
         </div>
       </div>
       <div
         ref={contenedorRef}
-        className="relative min-h-[50vh] flex-1 overflow-auto rounded-xl border bg-muted/40 p-0"
+        className="relative min-h-[50vh] flex-1 overflow-auto rounded border border-border bg-muted p-0"
       >
         {/* Arriba y fijo: si quedara debajo de la página, no se vería. */}
         {errorPrevia && (
-          <p
-            role="alert"
-            className="sticky top-0 left-0 z-10 m-2 rounded-lg border border-destructive/40 bg-background/95 p-3 text-sm text-destructive shadow"
-          >
+          <Alert severity="error" className="sticky top-0 left-0 z-10 m-2">
             No se pudo generar la vista previa: {errorPrevia}
-          </p>
+          </Alert>
         )}
         {previa ? (
           <canvas
             ref={canvasRef}
             data-testid="vista-previa"
-            className="mx-auto block bg-white shadow-sm"
+            className="mx-auto block bg-white shadow-raised"
           />
         ) : (
-          <p className="p-6 text-center text-sm text-muted-foreground">
+          <p className="p-6 text-center text-body text-muted-foreground">
             {total
               ? "Preparando la vista previa…"
               : "Aquí verás cada página con su folio."}
           </p>
         )}
         {actualizando && previa && (
-          <span className="absolute top-2 right-2 rounded bg-background/90 px-2 py-1 text-xs shadow">
+          <span className="absolute top-2 right-2 rounded bg-card px-2 py-1 text-caption shadow-raised">
             Actualizando…
           </span>
         )}
       </div>
     </div>
+  );
+}
+
+/** Botón de solo icono con su nombre en un tooltip. */
+function BotonIcono({
+  etiqueta,
+  disabled,
+  onClick,
+  children,
+}: {
+  etiqueta: string;
+  disabled: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Tooltip title={etiqueta}>
+      <IconButton aria-label={etiqueta} disabled={disabled} onClick={onClick}>
+        {children}
+      </IconButton>
+    </Tooltip>
   );
 }

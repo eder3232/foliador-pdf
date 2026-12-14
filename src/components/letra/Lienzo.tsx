@@ -227,7 +227,7 @@ export function Lienzo({
       aria-label={ariaLabel}
       role="img"
       className={cn(
-        "block touch-none select-none rounded-md border",
+        "block touch-none select-none rounded border border-border",
         className,
       )}
     />

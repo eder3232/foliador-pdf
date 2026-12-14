@@ -17,7 +17,7 @@
 | Área                   | Elección                                                                                                                                   |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | Framework              | Next.js 16.5 (App Router), app 100 % cliente; nada del PDF pasa por el servidor                                                            |
-| UI                     | shadcn/ui + Tailwind CSS 4, solo componentes usados                                                                                        |
+| UI                     | ~~shadcn/ui + Tailwind CSS 4, solo componentes usados~~ Reemplazada por el ADR 0005: `@eder3232/forge-ui` + Tailwind CSS 4                 |
 | Estado                 | **XState v5**, con las reglas de abajo. Plantillas en `localStorage` con un módulo propio (sin otra librería de estado)                    |
 | Escritura de PDF       | **`@cantoo/pdf-lib`** (fork mantenido de pdf-lib; misma API; maneja PDFs cifrados). Evidencia: `laboratorio/06-integracion-pdf/INFORME.md` |
 | Lectura / vista previa | **`pdfjs-dist` directo** (sin `react-pdf`), worker servido desde el propio proyecto. Ver ADR 0002                                          |

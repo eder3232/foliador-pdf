@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { FileUp } from "lucide-react";
+import { CircleAlert, FileUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { estadoArchivo } from "@/machine/foliador";
 import { Foliador, useEnviar } from "./contexto";
@@ -34,10 +34,10 @@ export function ZonaCarga() {
         cargar(e.dataTransfer.files[0]);
       }}
       className={cn(
-        "flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed p-5 text-center transition-colors",
+        "flex cursor-pointer flex-col items-center gap-2 rounded border-2 border-dashed p-5 text-center text-body transition-colors",
         encima
-          ? "border-primary bg-primary/5"
-          : "border-border hover:bg-muted/50",
+          ? "border-primary bg-primary-soft"
+          : "border-border bg-card hover:bg-state-hover",
       )}
     >
       <input
@@ -52,22 +52,24 @@ export function ZonaCarga() {
       />
       <FileUp className="size-6 text-muted-foreground" aria-hidden />
       {estado === "sinArchivo" && (
-        <span className="text-sm">
+        <span>
           Suelta aquí un PDF o{" "}
-          <span className="font-medium underline">elige un archivo</span>
+          <span className="text-primary-text underline">elige un archivo</span>
         </span>
       )}
-      {estado === "cargando" && (
-        <span className="text-sm">Abriendo {nombre}…</span>
-      )}
+      {estado === "cargando" && <span>Abriendo {nombre}…</span>}
       {estado === "errorCarga" && (
-        <span className="text-sm text-destructive" role="alert">
-          {error} Elige otro archivo.
+        <span
+          className="flex items-start gap-1.5 text-left text-error-text"
+          role="alert"
+        >
+          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>{error} Elige otro archivo.</span>
         </span>
       )}
       {paginas !== undefined && (
-        <span className="text-sm">
-          <span className="font-medium break-all">{nombre}</span>
+        <span>
+          <span className="text-subtitle break-all">{nombre}</span>
           <span className="block text-muted-foreground">
             {paginas} {paginas === 1 ? "página" : "páginas"} · clic para cambiar
             de archivo

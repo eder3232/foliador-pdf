@@ -16,7 +16,7 @@ test("una plantilla y la última configuración sobreviven a recargar la página
   page,
 }) => {
   await page.goto("/");
-  const inicio = page.getByRole("spinbutton", { name: "Número inicial" });
+  const inicio = page.getByRole("textbox", { name: "Número inicial" });
   await inicio.fill("50");
   await page.getByRole("combobox", { name: "Tipo de folio" }).click();
   await page.getByRole("option", { name: "Manuscrito (lapicero)" }).click();
