@@ -1,7 +1,6 @@
 "use client";
 import { Download, Stamp, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Progress } from "@/components/ui/progress";
+import { Alert, Button, LinearProgress } from "@eder3232/forge-ui/core";
 import { estadoArchivo } from "@/machine/foliador";
 import { Foliador, useEnviar } from "./contexto";
 
@@ -32,27 +31,32 @@ export function BarraAcciones() {
     const pct = progreso.total ? (progreso.hechas / progreso.total) * 100 : 0;
     return (
       <div
-        className="flex items-center gap-3 rounded-xl border p-3"
+        className="flex items-center gap-3 rounded border border-border bg-card p-3"
         data-testid="progreso"
       >
         <div className="grid flex-1 gap-1">
-          <span className="text-sm tabular-nums">
+          <span className="text-body tabular-nums">
             {progreso.fase === "abriendo" && "Abriendo el PDF…"}
             {progreso.fase === "foliando" &&
               `Foliando página ${progreso.hechas} de ${progreso.total}…`}
             {progreso.fase === "guardando" && "Guardando el PDF…"}
           </span>
-          <Progress value={pct} />
+          <LinearProgress value={pct} aria-label="Progreso del foliado" />
         </div>
-        <Button variant="outline" onClick={() => enviar({ type: "CANCELAR" })}>
-          <X aria-hidden /> Cancelar
+        <Button
+          variant="outlined"
+          color="neutral"
+          startIcon={<X />}
+          onClick={() => enviar({ type: "CANCELAR" })}
+        >
+          Cancelar
         </Button>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-xl border p-3">
+    <div className="flex flex-wrap items-center gap-3 rounded border border-border bg-card p-3">
       <Button
         disabled={
           !(
@@ -61,29 +65,31 @@ export function BarraAcciones() {
             estado === "errorProceso"
           )
         }
-        variant={estado === "terminado" ? "outline" : "default"}
+        variant={estado === "terminado" ? "outlined" : "contained"}
+        startIcon={<Stamp />}
         onClick={() => enviar({ type: "PROCESAR" })}
       >
-        <Stamp aria-hidden />{" "}
         {estado === "errorProceso" ? "Reintentar" : "Foliar documento"}
       </Button>
       {estado === "terminado" && resultado && (
         <Button
           onClick={() => descargar(resultado, nombre)}
+          variant="contained"
+          startIcon={<Download />}
           data-testid="descargar"
         >
-          <Download aria-hidden /> Descargar PDF foliado
+          Descargar PDF foliado
         </Button>
       )}
       {estado === "terminado" && (
-        <span className="text-sm text-muted-foreground">
+        <span className="text-body text-muted-foreground">
           Listo. Si cambias algo, vuelve a foliar.
         </span>
       )}
       {estado === "errorProceso" && (
-        <span role="alert" className="text-sm text-destructive">
+        <Alert severity="error" className="w-full">
           {error}
-        </span>
+        </Alert>
       )}
     </div>
   );

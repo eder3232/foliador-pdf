@@ -3,11 +3,11 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { PenLine } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Alert, Button } from "@eder3232/forge-ui/core";
 import { estadisticas, perfilUsable } from "@/lib/folio/styles/manuscrito";
 import type { FolioConfig } from "@/lib/folio/config";
 import { ImportarLetra } from "@/components/letra/archivoLetra";
-import { Selector } from "./campos";
+import { FilaSelector, type Restablecible } from "./filas";
 import { Foliador, useEnviar } from "./contexto";
 
 // Lee la dirección de la página: solo en el navegador.
@@ -18,7 +18,14 @@ const AbrirEnCelular = dynamic(
   },
 );
 
-export function SeccionLetra({ deshabilitado }: { deshabilitado: boolean }) {
+export function SeccionLetra({
+  deshabilitado,
+  fila,
+}: {
+  deshabilitado: boolean;
+  /** Modificado y restablecer de la fila «Letra». */
+  fila: Restablecible;
+}) {
   const enviar = useEnviar();
   const letra = Foliador.useSelector((s) => s.context.config.letra);
   const perfil = Foliador.useSelector((s) => s.context.perfil);
@@ -29,37 +36,36 @@ export function SeccionLetra({ deshabilitado }: { deshabilitado: boolean }) {
 
   return (
     <>
-      <Selector
+      <FilaSelector<FolioConfig["letra"]>
         etiqueta="Letra"
         valor={letra}
         deshabilitado={deshabilitado}
-        alCambiar={(v) => cambiar({ letra: v as FolioConfig["letra"] })}
+        alCambiar={(v) => cambiar({ letra: v })}
         opciones={[
-          { valor: "procedural", texto: "Procedural (una persona inventada)" },
-          { valor: "propia", texto: "Mi letra", deshabilitada: !usable },
+          { value: "procedural", label: "Procedural (una persona inventada)" },
+          { value: "propia", label: "Mi letra", disabled: !usable },
         ]}
+        {...fila}
       />
       {letra === "propia" && !usable && (
-        <p
-          role="status"
-          data-testid="aviso-sin-letra"
-          className="-mt-2 rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900"
-        >
+        <Alert severity="warning" role="status" data-testid="aviso-sin-letra">
           {perfil
             ? `Tu letra está incompleta (faltan muestras de: ${faltan.join(", ")}): se usa la letra procedural.`
             : "No hay una letra guardada en este navegador: se usa la letra procedural."}
-        </p>
+        </Alert>
       )}
-      <details className="-mt-1 rounded-md border p-2 text-sm">
-        <summary className="cursor-pointer select-none">
+      <details className="rounded border border-border text-body">
+        <summary className="cursor-pointer px-3 py-2 select-none hover:bg-state-hover">
           {usable ? "Tu letra" : "Usar mi propia letra"}
         </summary>
-        <div className="mt-3 grid gap-3">
-          <Button variant="outline" asChild>
-            <Link href="/letra">
-              <PenLine aria-hidden />{" "}
-              {perfil ? "Revisar mi letra" : "Escribir mi letra"}
-            </Link>
+        <div className="grid gap-3 px-3 pt-1 pb-3">
+          <Button
+            variant="outlined"
+            color="neutral"
+            startIcon={<PenLine />}
+            render={<Link href="/letra" />}
+          >
+            {perfil ? "Revisar mi letra" : "Escribir mi letra"}
           </Button>
           <AbrirEnCelular />
           <ImportarLetra

@@ -44,7 +44,7 @@ Toda decisión que cambie el stack, la arquitectura o estas reglas se registra c
 - Los PDFs del usuario **nunca** salen del navegador: nada de route handlers, server actions ni servicios externos que reciban el archivo.
 - El código que usa `pdf.js`, `pdf-lib`, `File` o `window` va en componentes `"use client"` o en el Web Worker.
 - Sin `any`. TypeScript estricto. El build valida tipos.
-- Componentes de shadcn/ui: agregar solo los que se usan.
+- **Interfaz con `@eder3232/forge-ui`** (ADR 0005): componentes de `/core` y el Inspector de `/app`, sin shell. Versión fija: subirla es una decisión explícita que se prueba con las e2e. Textos con su escala (`text-body`, `text-caption`, `text-title`…) y colores con sus tokens (`text-muted-foreground`, `text-error-text`, `bg-primary-soft`…); los avisos con `Alert` (un error siempre lleva icono). La marca Hitagi solo en `/creditos`. Nunca `<input type="number">`: `SimpleNumberInput`. Lo que es solo del foliador (zona de carga, lienzo de la letra, vista previa) se queda aquí; a forge-ui va solo lo que sirve a más de un programa.
 - **Dependencias nuevas**: proponerlas al usuario antes de instalarlas y justificar por qué no basta lo que ya hay.
 - Next.js 16.5 tiene cambios respecto a lo que Claude conoce: leer la guía relevante en `node_modules/next/dist/docs/` antes de usar una API de Next.
 

@@ -85,7 +85,7 @@ export function VistaPreviaLetra({ perfil }: { perfil: PerfilLetra }) {
 
   if (folios.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-body text-muted-foreground">
         Aquí verás folios de ejemplo con tu letra en cuanto escribas algunos
         números.
       </p>
@@ -93,7 +93,7 @@ export function VistaPreviaLetra({ perfil }: { perfil: PerfilLetra }) {
   }
   return (
     <div
-      className="flex flex-wrap items-end gap-x-6 gap-y-3 rounded-md border bg-[#fffdf8] p-3"
+      className="flex flex-wrap items-end gap-x-6 gap-y-3 rounded border border-border bg-[#fffdf8] p-3"
       data-testid="vista-previa-letra"
     >
       {folios.map((f) => (

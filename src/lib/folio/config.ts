@@ -143,3 +143,62 @@ export const VARIACION_POR_ESTILO: Record<
   mecanico: { variacionXCm: 0.3, variacionYCm: 0.2, variacionGrados: 2 },
   manuscrito: { variacionXCm: 0.4, variacionYCm: 0.3, variacionGrados: 3 },
 };
+
+/**
+ * Valores de fábrica de cada opción con el estilo elegido (spec 0006): los de `CONFIG_POR_DEFECTO`,
+ * salvo la variación, que es la del estilo. Así un mecánico recién elegido no aparece modificado.
+ */
+export function valoresDeFabrica(estilo: Estilo): FolioConfig {
+  return { ...CONFIG_POR_DEFECTO, ...VARIACION_POR_ESTILO[estilo] };
+}
+
+/** La opción difiere de su valor de fábrica (los números, salvo errores de coma flotante). */
+export function esModificada(
+  config: FolioConfig,
+  clave: keyof FolioConfig,
+): boolean {
+  const actual = config[clave];
+  const fabrica = valoresDeFabrica(config.estilo)[clave];
+  if (typeof actual === "number" && typeof fabrica === "number")
+    return Math.abs(actual - fabrica) > 1e-9;
+  return actual !== fabrica;
+}
+
+/**
+ * Cambio al elegir un estilo: arranca con su variación típica y, al pasar al manuscrito, escribe
+ * otra persona (`persona` es la semilla nueva que se le pasa).
+ */
+export function cambioDeEstilo(
+  actual: FolioConfig,
+  estilo: Estilo,
+  persona: number,
+): CambioConfig {
+  return {
+    estilo,
+    ...VARIACION_POR_ESTILO[estilo],
+    ...(estilo === "manuscrito" && actual.estilo !== "manuscrito"
+      ? { persona }
+      : {}),
+  };
+}
+
+/**
+ * Cambio que devuelve esas opciones a su valor de fábrica. Restablecer el estilo es elegir el de
+ * fábrica, con su variación.
+ */
+export function cambioRestablecer(
+  actual: FolioConfig,
+  claves: readonly (keyof FolioConfig)[],
+  persona: number,
+): CambioConfig {
+  const fabrica = valoresDeFabrica(actual.estilo);
+  const cambio: CambioConfig = Object.fromEntries(
+    claves.map((k) => [k, fabrica[k]]),
+  );
+  return claves.includes("estilo")
+    ? {
+        ...cambio,
+        ...cambioDeEstilo(actual, CONFIG_POR_DEFECTO.estilo, persona),
+      }
+    : cambio;
+}

@@ -8,8 +8,9 @@
 src/
   app/                    Rutas de Next (App Router). La página principal monta la app cliente; /creditos, créditos y licencias.
   components/
-    ui/                   Componentes de shadcn/ui (solo los usados)
-    foliador/             Componentes de la app ("use client")
+    ProveedorUi.tsx       Densidad de forge-ui: compacta con mouse, cómoda en pantallas táctiles (spec 0006)
+    foliador/             Componentes de la app ("use client"); el panel de configuración es un Inspector de forge-ui
+                          (`filas.tsx`: filas con restablecer al valor de fábrica)
   lib/
     folio/                NÚCLEO PURO — sin React, Next, DOM ni canvas
       numbering.ts        Secuencia de folios (inicio, sentido, rango, continuidad entre archivos)
