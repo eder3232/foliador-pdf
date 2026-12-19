@@ -53,4 +53,4 @@ Uno o dos flujos completos: cargar un PDF de fixtures → configurar → procesa
 
 ## Velocidad
 
-`pnpm check` (tipos + lint + niveles 1 y 2) debe tardar menos de ~30 s. El e2e va aparte: `pnpm test:e2e` contra el servidor de desarrollo, y `pnpm test:e2e:prod` contra un build de producción (construye antes; incluye la prueba sin conexión, que solo funciona con la caché HTTP de producción). Si algo se vuelve lento, se trata como un bug.
+`pnpm check` (tipos + lint + niveles 1 y 2) debe tardar menos de ~30 s. El e2e va aparte: `pnpm test:e2e` contra el servidor de desarrollo, y `pnpm test:e2e:prod` contra el sitio estático servido como en Cloudflare (construye antes y lo sirve con `wrangler dev`; incluye la prueba sin conexión, que solo funciona con la caché HTTP de producción). Si algo se vuelve lento, se trata como un bug.

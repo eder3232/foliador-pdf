@@ -1,0 +1,14 @@
+// Cloudflare Workers: solo archivos estáticos, sin código de servidor (ADR 0006).
+// `pnpm build` deja el sitio en `out/`; Cloudflare lo sirve tal cual.
+{
+  "name": "foliador-pdf",
+  "compatibility_date": "2026-12-19",
+  // La zona eder3232.com está en Cloudflare: al publicar crea el DNS y el certificado.
+  "routes": [{ "pattern": "foliador.eder3232.com", "custom_domain": true }],
+  "assets": {
+    "directory": "./out",
+    // /creditos sirve creditos.html; lo que no existe, out/404.html con estado 404.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+  },
+}

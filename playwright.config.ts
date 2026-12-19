@@ -11,7 +11,8 @@ export default defineConfig({
   use: { baseURL: url, channel: "chrome" },
   webServer: PRODUCCION
     ? {
-        command: "pnpm build && pnpm exec next start -p 3100",
+        // El sitio estático servido como en Cloudflare (`wrangler.jsonc`, `_headers`).
+        command: "pnpm build && pnpm dlx wrangler@4 dev --port 3100",
         url,
         // Siempre un build nuevo: reusar un servidor viejo probaría otro código.
         reuseExistingServer: false,
