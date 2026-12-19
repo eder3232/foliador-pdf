@@ -1,0 +1,3 @@
+# Saltos de línea LF en todos los sistemas: Prettier (pnpm check) los exige, y con
+# core.autocrlf=true Windows los sacaba como CRLF. Los binarios se detectan solos.
+* text=auto eol=lf

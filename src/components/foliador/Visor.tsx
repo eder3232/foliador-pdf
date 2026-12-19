@@ -133,9 +133,11 @@ export default function Visor() {
           </BotonIcono>
         </div>
       </div>
+      {/* Hueco de la barra siempre reservado: si su aparición cambiara el ancho, "Ajustado"
+          redibujaría a otro ancho, la barra se iría y volvería, en bucle. */}
       <div
         ref={contenedorRef}
-        className="relative min-h-[50vh] flex-1 overflow-auto rounded border border-border bg-muted p-0"
+        className="relative min-h-[50vh] flex-1 overflow-auto rounded border border-border bg-muted p-0 [scrollbar-gutter:stable]"
       >
         {/* Arriba y fijo: si quedara debajo de la página, no se vería. */}
         {errorPrevia && (
