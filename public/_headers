@@ -1,0 +1,5 @@
+# Cloudflare lee este archivo de `out/` (no lo sirve). Ver ADR 0006.
+# Los archivos de /_next/static llevan un hash en el nombre: nunca cambian. Que el navegador los
+# guarde para siempre es lo que permite foliar sin conexión con la página ya cargada (spec 0004, criterio 9).
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable

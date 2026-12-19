@@ -11,6 +11,8 @@ const eslintConfig = defineConfig([
     ".next/",
     "out/**",
     "build/**",
+    // Temporales de `wrangler dev` (ADR 0006)
+    ".wrangler/",
     "next-env.d.ts",
     // Experimentos fuera de la app (ver docs/analisis/laboratorio-2026-12.md)
     "laboratorio/",

@@ -41,7 +41,7 @@ En los estilos mecánico y manuscrito la variación es coherente (la misma máqu
 - **v1.1:** manuscrito con **la letra del usuario**: captura de 5 muestras por dígito con el dedo o lápiz, idealmente abriendo la app en el celular o la tablet; el perfil se exporta como archivo y se importa en la PC. Sin servidor.
 - **v1.2:** varios PDFs con numeración continua y rango de páginas a foliar (p. ej. omitir la carátula).
 
-Despliegue: Vercel.
+Despliegue: sitio estático en Cloudflare, en `foliador.eder3232.com` (ADR 0006).
 
 ## Requisitos no funcionales
 

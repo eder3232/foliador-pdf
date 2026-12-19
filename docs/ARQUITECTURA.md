@@ -88,7 +88,7 @@ Una máquina principal; las reglas están en el ADR 0001. Detalle en `docs/specs
 
 Las plantillas de configuración se guardan en `localStorage` con un módulo propio (`lib/plantillas.ts`), fuera de la máquina: aplicar una es un `CONFIG.CAMBIAR` con la configuración completa. `RecordarConfiguracion` (montado con la app) restaura la última configuración al hidratar y guarda cada cambio suscrito al actor; la tarjeta de plantillas se carga sin SSR porque lee `localStorage` al iniciar.
 
-**Sin conexión:** cada proceso crea su propio worker (para cancelarlo al instante), así que sin red su script sale de la caché HTTP. Funciona con el build de producción (recursos `immutable`); el servidor de desarrollo no cachea, por eso esa prueba corre con `pnpm test:e2e:prod`. Abrir la app sin conexión (service worker) queda fuera de la v1.
+**Sin conexión:** cada proceso crea su propio worker (para cancelarlo al instante), así que sin red su script sale de la caché HTTP. Funciona con el build de producción porque `public/_headers` marca `/_next/static/*` como `immutable` (ADR 0006); el servidor de desarrollo no cachea, por eso esa prueba corre con `pnpm test:e2e:prod`. Abrir la app sin conexión (service worker) queda fuera de la v1.
 
 ### Letra propia (spec 0005)
 
