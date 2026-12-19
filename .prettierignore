@@ -2,3 +2,4 @@
 laboratorio/
 pnpm-lock.yaml
 AGENTS.md
+.playwright-mcp/
