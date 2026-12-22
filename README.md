@@ -6,11 +6,11 @@ Folia documentos PDF en el navegador: pone en cada página su número correlativ
 
 ## Tres estilos de folio
 
-| Estilo | Qué simula | Contenido |
-| --- | --- | --- |
-| **Digital** | Folio puesto por computadora | Números (`000012`), letras (`DOCE`) o ambos, con prefijo opcional (`FOLIO N°`) |
-| **Numerador mecánico** | Sello de un foliador de ruedas: ruedas desalineadas, tinta que se agota y se recarga, desgaste y presión variables | Solo números, 6 dígitos |
-| **Manuscrito** | Folio escrito a mano con lapicero azul, con la misma mano en todo el documento | Solo números. También **con tu propia letra**: la capturas en el celular (5 muestras por dígito) y la pasas a la PC como archivo |
+| Estilo                 | Qué simula                                                                                                         | Contenido                                                                                                                        |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| **Digital**            | Folio puesto por computadora                                                                                       | Números (`000012`), letras (`DOCE`) o ambos, con prefijo opcional (`FOLIO N°`)                                                   |
+| **Numerador mecánico** | Sello de un foliador de ruedas: ruedas desalineadas, tinta que se agota y se recarga, desgaste y presión variables | Solo números, 6 dígitos                                                                                                          |
+| **Manuscrito**         | Folio escrito a mano con lapicero azul, con la misma mano en todo el documento                                     | Solo números. También **con tu propia letra**: la capturas en el celular (5 muestras por dígito) y la pasas a la PC como archivo |
 
 En el mecánico y el manuscrito la variación es coherente (la misma máquina o la misma mano de principio a fin) y reproducible: cada documento tiene su semilla y un botón para regenerarla.
 
@@ -52,7 +52,7 @@ pnpm test:e2e     # Playwright
 
 ## Créditos
 
-Las bibliotecas de terceros y sus licencias se ven en la app, en `/creditos`. El experimento `laboratorio/04-dataset-uji/` usa *UJI Pen Characters (Version 2)*, de M. Castro, D. Llorens, A. Marzal y J. Vilar (2008), UCI Machine Learning Repository, [doi:10.24432/C5FG8S](https://doi.org/10.24432/C5FG8S), bajo licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). El dataset no está en el repositorio, y el manuscrito de la app usa trazos generados por código.
+Las bibliotecas de terceros y sus licencias se ven en la app, en `/creditos`. El experimento `laboratorio/04-dataset-uji/` usa _UJI Pen Characters (Version 2)_, de M. Castro, D. Llorens, A. Marzal y J. Vilar (2008), UCI Machine Learning Repository, [doi:10.24432/C5FG8S](https://doi.org/10.24432/C5FG8S), bajo licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). El dataset no está en el repositorio, y el manuscrito de la app usa trazos generados por código.
 
 ---
 
